@@ -1,144 +1,146 @@
+import random as rd
 import numpy as np
-from scipy.linalg import expm
 
-
-# ---------- 1. Simulation ----------
-
-def gillespie(C, lam, mu, duree, n0, rng):
-    """Trajectoire a taux constants sur [0, duree]."""
-    t = 0.0
+def gillespie(cap, lam, mu, length, n0):
+    t = 0
     n = n0
-    temps = [0.0]
-    etats = [n0]
-    while True:
-        depot = lam if n < C else 0.0
-        prise = mu if n > 0 else 0.0
-        total = depot + prise
-        if total == 0:
-            break
-        # delai avant le prochain evenement
-        t = t + rng.exponential(1 / total)
-        if t >= duree:
-            break
-        # nature de l'evenement
-        if rng.random() < depot / total:
-            n = n + 1
-        else:
-            n = n - 1
-        temps.append(t)
-        etats.append(n)
-    return np.array(temps), np.array(etats)
-
-
-def gillespie_creneaux(C, lam_tab, mu_tab, hc, n0, rng):
-    """Taux constants sur des creneaux de duree hc."""
-    temps = [0.0]
-    etats = [n0]
-    n = n0
-    for k in range(len(lam_tab)):
-        # simulation homogene sur le creneau k,
-        # depuis l'etat atteint a la fin du precedent
-        T, E = gillespie(C, lam_tab[k], mu_tab[k],
-                         hc, n, rng)
-        for j in range(1, len(T)):
-            temps.append(k * hc + T[j])
-            etats.append(E[j])
-        n = E[-1]
-    return np.array(temps), np.array(etats)
-
-
-def echantillonner(temps, etats, grille):
-    """Trajectoire lue aux instants de la grille."""
-    valeurs = np.zeros(len(grille), dtype=int)
-    j = 0
-    for i in range(len(grille)):
-        while (j + 1 < len(temps)
-               and temps[j + 1] <= grille[i]):
-            j = j + 1
-        valeurs[i] = etats[j]
-    return valeurs
-
-
-# ---------- 2. Estimation ----------
-
-def estimer_taux(velos, libres, pas=1 / 60):
-    """Comptages et expositions (pas en heures)."""
-    depots = 0
-    prises = 0
-    t_depot = 0.0   # temps ou un depot est possible
-    t_prise = 0.0   # temps ou une prise est possible
-    for i in range(len(velos) - 1):
-        d = velos[i + 1] - velos[i]
-        if d > 0:
-            depots = depots + d
-        if d < 0:
-            prises = prises - d
-        if libres[i] > 0:
-            t_depot = t_depot + pas
-        if velos[i] > 0:
-            t_prise = t_prise + pas
-    return depots, t_depot, prises, t_prise
-
-
-def intervalle(nb, expo, z=1.96):
-    """Taux estime et intervalle de confiance a 95 %."""
-    taux = nb / expo
-    marge = np.exp(z / np.sqrt(nb))
-    return taux, taux / marge, taux * marge
-
-
-# ---------- 3. Modele theorique ----------
-
-def loi_stationnaire(C, lam, mu):
-    rho = lam / mu
-    poids = np.array([rho**n for n in range(C + 1)])
-    return poids / poids.sum()
-
-
-def generateur(C, lam, mu):
-    Q = np.zeros((C + 1, C + 1))
-    for n in range(C + 1):
-        if n < C:
-            Q[n, n + 1] = lam
+    times = [0]
+    states = [n0]
+    stop = False
+    while stop == False:
+        a = 0
+        if n < cap:
+            a = lam
+        b = 0
         if n > 0:
-            Q[n, n - 1] = mu
-        Q[n, n] = -Q[n].sum()
-    return Q
+            b = mu
+        if a + b == 0:
+            stop = True
+        else:
+            t = t + rd.expovariate(a + b)
+            if t >= length:
+                stop = True
+            else:
+                # a bike comes back with probability a / (a + b)
+                if rd.random() < a / (a + b):
+                    n = n + 1
+                else:
+                    n = n - 1
+                times.append(t)
+                states.append(n)
+    return times, states
 
+def gillespie_slots(cap, lams, mus, h, n0):
+    times = [0]
+    states = [n0]
+    n = n0
+    for k in range(len(lams)):
+        # slot k starts from the state reached at the end of slot k - 1
+        t, s = gillespie(cap, lams[k], mus[k], h, n)
+        for j in range(1, len(t)):
+            times.append(k * h + t[j])
+            states.append(s[j])
+        n = s[len(s) - 1]
+    return times, states
 
-def trou_spectral(C, lam, mu):
-    r = np.sqrt(lam * mu)
-    return lam + mu - 2 * r * np.cos(np.pi / (C + 1))
+def sample(times, states, grid):
+    res = [0] * len(grid)
+    j = 0
+    for i in range(len(grid)):
+        while j + 1 < len(times) and times[j + 1] <= grid[i]:
+            j = j + 1
+        res[i] = states[j]
+    return res
 
+def estimate(bikes, free, step):
+    nb_in = 0
+    nb_out = 0
+    t_in = 0
+    t_out = 0
+    for i in range(len(bikes) - 1):
+        d = bikes[i + 1] - bikes[i]
+        if d > 0:
+            nb_in = nb_in + d
+        if d < 0:
+            nb_out = nb_out - d
+        # exposure: a return needs a free dock, a take needs a bike
+        if free[i] > 0:
+            t_in = t_in + step
+        if bikes[i] > 0:
+            t_out = t_out + step
+    return nb_in, t_in, nb_out, t_out
 
-def lois_par_minute(C, lam_tab, mu_tab, hc, n0):
-    """Loi de X_t minute par minute (Kolmogorov)."""
-    p = np.zeros(C + 1)
-    p[n0] = 1.0
-    lois = [p]
-    for k in range(len(lam_tab)):
-        Q = generateur(C, lam_tab[k], mu_tab[k])
-        P = expm(Q / 60)      # transition sur une minute
-        for i in range(round(60 * hc)):
-            p = p @ P
-            lois.append(p)
-    return np.array(lois)
+def interval(nb, expo):
+    rate = nb / expo
+    m = np.exp(1.96 / np.sqrt(nb))
+    return rate, rate / m, rate * m
 
+def stationary(cap, lam, mu):
+    rho = lam / mu
+    p = np.zeros(cap + 1)
+    s = 0
+    for n in range(cap + 1):
+        p[n] = rho ** n
+        s = s + p[n]
+    return p / s
 
-def quantile(loi, niveau):
-    """Plus petit n tel que P(X <= n) >= niveau."""
-    cumul = 0.0
-    for n in range(len(loi)):
-        cumul = cumul + loi[n]
-        if cumul >= niveau:
+def generator(cap, lam, mu):
+    q = np.zeros((cap + 1, cap + 1))
+    for n in range(cap + 1):
+        if n < cap:
+            q[n, n + 1] = lam
+            q[n, n] = q[n, n] - lam
+        if n > 0:
+            q[n, n - 1] = mu
+            q[n, n] = q[n, n] - mu
+    return q
+
+def spectral_gap(cap, lam, mu):
+    return lam + mu - 2 * np.sqrt(lam * mu) * np.cos(np.pi / (cap + 1))
+
+def laws(cap, lams, mus, h, n0):
+    p = np.zeros(cap + 1)
+    p[n0] = 1
+    res = [p]
+    for k in range(len(lams)):
+        q = generator(cap, lams[k], mus[k])
+        # one minute transition matrix by uniformisation
+        big = lams[k] + mus[k] + 1
+        jump = np.eye(cap + 1) + q / big
+        term = np.eye(cap + 1)
+        mat = np.eye(cap + 1)
+        for j in range(1, 40):
+            term = (term @ jump) * (big / 60 / j)
+            mat = mat + term
+        mat = np.exp(-big / 60) * mat
+        for i in range(round(60 * h)):
+            p = p @ mat
+            res.append(p)
+    return np.array(res)
+
+def quantile(p, level):
+    s = 0
+    for n in range(len(p)):
+        s = s + p[n]
+        if s >= level:
             return n
-    return len(loi) - 1
+    return len(p) - 1
 
-
-def temps_moyen_atteinte(Q, cible):
-    """m(n) = E_n[T_cible] : Q m = -1 hors de la cible."""
-    autres = [n for n in range(len(Q)) if n not in cible]
-    A = Q[np.ix_(autres, autres)]
-    m = np.zeros(len(Q))
-    m[autres] = np.linalg.solve(A, -np.ones(len(autres)))
+def mean_hitting(q, target):
+    # m(n) = E_n[T] solves q m = -1 outside the target, m = 0 on it
+    others = []
+    for n in range(len(q)):
+        if (n in target) == False:
+            others.append(n)
+    a = np.zeros((len(others), len(others)))
+    for i in range(len(others)):
+        for j in range(len(others)):
+            a[i, j] = q[others[i], others[j]]
+    x = np.linalg.solve(a, -np.ones(len(others)))
+    m = np.zeros(len(q))
+    for i in range(len(others)):
+        m[others[i]] = x[i]
     return m
+
+assert quantile([0.2, 0.5, 0.3], 0.5) == 1
+assert abs(stationary(2, 1, 1)[0] - 1 / 3) < 1e-12

@@ -4,6 +4,7 @@ Usage : python3 -I calculs.py <dossier_scripts> <dossier_donnees> <dossier_sorti
 """
 import csv
 import json
+import random as rd
 import sys
 from datetime import datetime, timedelta
 
@@ -20,6 +21,7 @@ R = {}          # nombres
 S = {}          # séries pour les figures
 HC, NB = 2, 12
 rng = np.random.default_rng(2026)
+rd.seed(2026)          # velib.py tire avec le module random
 
 
 def vt(p, q):
@@ -39,7 +41,7 @@ def comptes_creneaux(inst, velos, libres, jour):
     for k in range(NB):
         idx = D.indices(inst, jour + timedelta(hours=HC * k), jour + timedelta(hours=HC * (k + 1)))
         if len(idx) >= 2:
-            out[k] = V.estimer_taux(velos[idx], libres[idx])
+            out[k] = V.estimate(velos[idx], libres[idx], 1 / 60)
     return out
 
 
@@ -52,7 +54,7 @@ def taux_depuis(s):
 def ic(nb, expo):
     if nb == 0:
         return 0.0, 0.0, float("nan")
-    t, a, b = V.intervalle(nb, expo)
+    t, a, b = V.interval(nb, expo)
     return float(t), float(a), float(b)
 
 
@@ -63,8 +65,8 @@ def ic_rho(n_d, t_d, n_p, t_p):
 
 
 def t_melange(C, lam, mu, eps=0.25, tmax=2000.0):
-    Q = V.generateur(C, lam, mu)
-    pi = V.loi_stationnaire(C, lam, mu)
+    Q = V.generator(C, lam, mu)
+    pi = V.stationary(C, lam, mu)
 
     def d(t):
         return 0.5 * np.abs(expm(t * Q) - pi).sum(axis=1).max()
@@ -91,17 +93,12 @@ def rv(N, T):
     return float(stat), ddl, float(chi2.sf(stat, ddl))
 
 
-def nb_lignes(nom):
-    with open(f"{DATA}/{nom}") as f:
-        return sum(1 for _ in csv.DictReader(f))
-
-
 # =====================================================================
 # 0. Vérifications des formules fermées
 # =====================================================================
 ecart = dict(spectre=0.0, vecteurs=0.0, atteinte=0.0, ruine=0.0)
 for (C_, lam, mu) in [(45, 3.0, 3.3), (45, 10.05, 0.5), (36, 2.0, 2.0), (7, 1.0, 2.5), (12, 4.0, 4.0)]:
-    Q = V.generateur(C_, lam, mu)
+    Q = V.generator(C_, lam, mu)
     rho = lam / mu
     n = np.arange(C_ + 1)
     theta = np.arange(1, C_ + 1) * np.pi / (C_ + 1)
@@ -114,10 +111,10 @@ for (C_, lam, mu) in [(45, 3.0, 3.3), (45, 10.05, 0.5), (36, 2.0, 2.0), (7, 1.0,
     for j in range(C_):
         g = np.sin((n + 1) * theta[j]) - rho ** (-0.5) * np.sin(n * theta[j])
         ecart["vecteurs"] = max(ecart["vecteurs"], np.abs(Ssym @ g - s_k[j] * g).max() / np.abs(g).max())
-    assert abs(V.trou_spectral(C_, lam, mu) + s_k[0]) < 1e-12
+    assert abs(V.spectral_gap(C_, lam, mu) + s_k[0]) < 1e-12
     if max(rho, 1 / rho) ** C_ > 1e10:
         continue                                # systeme lineaire trop mal conditionne
-    m_num = V.temps_moyen_atteinte(Q, [0])
+    m_num = V.mean_hitting(Q, [0])
     if abs(rho - 1) > 1e-12:
         m_th = (n - rho ** (C_ + 1 - n) * (1 - rho ** n) / (1 - rho)) / (mu * (1 - rho))
         h_th = (1 - rho ** (-n)) / (1 - rho ** (-C_))
@@ -208,7 +205,7 @@ R["fenetres"] = {}
 
 def fenetre(cle, ii, vv, ll, a, b):
     idx = D.indices(ii, a, b)
-    n_d, t_d, n_p, t_p = V.estimer_taux(vv[idx], ll[idx])
+    n_d, t_d, n_p, t_p = V.estimate(vv[idx], ll[idx], 1 / 60)
     R["fenetres"][cle] = dict(n_d=int(n_d), t_d=float(t_d), n_p=int(n_p), t_p=float(t_p),
                               lam=ic(n_d, t_d), mu=ic(n_p, t_p), rho=ic_rho(n_d, t_d, n_p, t_p),
                               x0=int(vv[idx[0]]), x1=int(vv[idx[-1]]))
@@ -237,8 +234,8 @@ for k in range(NB):
     ligne = dict(n_d=int(s_all[k, 0]), t_d=float(s_all[k, 1]), n_p=int(s_all[k, 2]), t_p=float(s_all[k, 3]),
                  lam=ic(s_all[k, 0], s_all[k, 1]), mu=ic(s_all[k, 2], s_all[k, 3]))
     if l_ > 0 and m_ > 0:
-        pi = V.loi_stationnaire(C, l_, m_)
-        ligne.update(rho=float(l_ / m_), relax=float(1 / V.trou_spectral(C, l_, m_)),
+        pi = V.stationary(C, l_, m_)
+        ligne.update(rho=float(l_ / m_), relax=float(1 / V.spectral_gap(C, l_, m_)),
                      melange=t_melange(C, l_, m_), moy_stat=float(pi @ np.arange(C + 1)))
     forc.append(ligne)
 R["forcage"] = forc
@@ -281,16 +278,16 @@ R["dimanche"] = dict(n_d=s_dim[:, 0].tolist(), t_d=s_dim[:, 1].tolist(), n_p=s_d
 def stationnaire(cle, ii, vv, ll, cap, a, b):
     idx = D.indices(ii, a, b)
     v, l = vv[idx], ll[idx]
-    n_d, t_d, n_p, t_p = V.estimer_taux(v, l)
+    n_d, t_d, n_p, t_p = V.estimate(v, l, 1 / 60)
     la, m_ = n_d / t_d, n_p / t_p
     emp = np.bincount(v, minlength=cap + 1) / len(v)
-    pi = V.loi_stationnaire(cap, la, m_)
+    pi = V.stationary(cap, la, m_)
     heures = (len(v) - 1) / 60
-    lois = V.lois_par_minute(cap, [la], [m_], heures, int(v[0]))
+    lois = V.laws(cap, [la], [m_], heures, int(v[0]))
     moy, q05, q95 = bande(lois)
     R.setdefault("stationnaire", {})[cle] = dict(
         lam=float(la), mu=float(m_), rho=float(la / m_), vt=vt(emp, pi), moy_stat=float(pi @ np.arange(cap + 1)),
-        moy_emp=float(v.mean()), relax=float(1 / V.trou_spectral(cap, la, m_)), melange=t_melange(cap, la, m_),
+        moy_emp=float(v.mean()), relax=float(1 / V.spectral_gap(cap, la, m_)), melange=t_melange(cap, la, m_),
         couverture=float(((v >= q05) & (v <= q95)).mean()), x0=int(v[0]), x1=int(v[-1]),
         moy_fin=float(moy[-1]), q05_fin=int(q05[-1]), q95_fin=int(q95[-1]))
     print(cle, R["stationnaire"][cle])
@@ -304,8 +301,8 @@ stationnaire("nation", inst_n, velos_n, libres_n, Cn, datetime(2026, 6, 2, 9), d
 # décroissance de la distance à l'équilibre pour deux créneaux
 tt = np.linspace(0, 48, 481)
 for cle, k, n0 in [("equil", 4, 0), ("pointe", 3, 0)]:
-    Q = V.generateur(C, lam_all[k], mu_all[k])
-    pi_k = V.loi_stationnaire(C, lam_all[k], mu_all[k])
+    Q = V.generator(C, lam_all[k], mu_all[k])
+    pi_k = V.stationary(C, lam_all[k], mu_all[k])
     P1 = expm(0.1 * Q)
     p = np.zeros(C + 1); p[n0] = 1.0
     d = []
@@ -313,7 +310,7 @@ for cle, k, n0 in [("equil", 4, 0), ("pointe", 3, 0)]:
         d.append(vt(p, pi_k))
         p = p @ P1
     S[f"dist_{cle}"] = np.array(d)
-    gam = V.trou_spectral(C, lam_all[k], mu_all[k])
+    gam = V.spectral_gap(C, lam_all[k], mu_all[k])
     S[f"borne_{cle}"] = 0.5 * np.sqrt((1 - pi_k[n0]) / pi_k[n0]) * np.exp(-gam * tt)
     R.setdefault("dist", {})[cle] = dict(lam=float(lam_all[k]), mu=float(mu_all[k]), gamma=float(gam),
                                          d2h=float(d[20]), d24h=float(d[240]))
@@ -323,18 +320,31 @@ print("distances :", R["dist"])
 # =====================================================================
 # 5. Prévision à 2 h (hors échantillon)
 # =====================================================================
-def prevision_2h(ii, vv, ll, cap, jours, cpt):
+def autres_jours(jours):
+    """Validation croisée : les taux d'un jour sont estimés sur tous les autres."""
+    return lambda j: [x for x in jours if x != j]
+
+
+def jours_passes(jours):
+    """Validation glissante : seuls les jours antérieurs servent à l'estimation."""
+    return lambda j: [x for x in jours if x < j]
+
+
+def prevision_2h(ii, vv, ll, cap, jours, cpt, apprentissage):
+    """apprentissage(j) renvoie les jours qui servent à prévoir j ; un jour sans historique n'est pas prévu."""
     dans = tot = 0
     res = []
     for j in jours:
-        autres = [x for x in jours if x != j]
-        lam_o, mu_o = taux_depuis(sum(cpt[x] for x in autres))
+        appr = apprentissage(j)
+        if not appr:
+            continue
+        lam_o, mu_o = taux_depuis(sum(cpt[x] for x in appr))
         for k in range(NB):
             idx = D.indices(ii, j + timedelta(hours=HC * k), j + timedelta(hours=HC * (k + 1)))
             if len(idx) < 121:
                 continue
             reel = vv[idx]
-            lois = V.lois_par_minute(cap, [lam_o[k]], [mu_o[k]], HC, int(reel[0]))
+            lois = V.laws(cap, [lam_o[k]], [mu_o[k]], HC, int(reel[0]))
             moy, q05, q95 = bande(lois)
             ok = (reel >= q05) & (reel <= q95)
             dans += ok[1:].sum(); tot += len(ok) - 1
@@ -348,9 +358,12 @@ def prevision_2h(ii, vv, ll, cap, jours, cpt):
 
 
 R["prev2h"] = {}
-R["prev2h"]["gdl"], res_gdl = prevision_2h(inst, velos, libres, C, JOURS, CPT)
+R["prev2h"]["gdl"], res_gdl = prevision_2h(inst, velos, libres, C, JOURS, CPT, autres_jours(JOURS))
 CPTN = {j: comptes_creneaux(inst_n, velos_n, libres_n, j) for j in JN}
-R["prev2h"]["nation"], res_nat = prevision_2h(inst_n, velos_n, libres_n, Cn, JN, CPTN)
+R["prev2h"]["nation"], res_nat = prevision_2h(inst_n, velos_n, libres_n, Cn, JN, CPTN, autres_jours(JN))
+# validation glissante, puis validation croisée sur les mêmes jours (mercredi à vendredi)
+R["prev2h"]["gdl_glissant"], _ = prevision_2h(inst, velos, libres, C, JOURS, CPT, jours_passes(JOURS))
+R["prev2h"]["gdl_sauf_mardi"], _ = prevision_2h(inst, velos, libres, C, JOURS[1:], CPT, autres_jours(JOURS))
 print("prévision 2 h :", R["prev2h"])
 pires = sorted(res_gdl, key=lambda r: r[7])[:6]
 print("  pires créneaux GdL :", [(f"{r[0]:%a} {2*r[1]}h", r[2], r[3], round(r[4], 1), r[5], r[6], round(r[7], 2)) for r in pires])
@@ -362,13 +375,13 @@ def detail_2h(cle, jour, k):
     lam_o, mu_o = taux_depuis(sum(CPT[x] for x in autres))
     idx = D.indices(inst, jour + timedelta(hours=HC * k), jour + timedelta(hours=HC * (k + 1)))
     reel = velos[idx]
-    lois = V.lois_par_minute(C, [lam_o[k]], [mu_o[k]], HC, int(reel[0]))
+    lois = V.laws(C, [lam_o[k]], [mu_o[k]], HC, int(reel[0]))
     moy, q05, q95 = bande(lois)
     grille = np.arange(121) / 60
     sims = []
     for _ in range(12):
-        T, E = V.gillespie(C, lam_o[k], mu_o[k], HC, int(reel[0]), rng)
-        sims.append(V.echantillonner(T, E, grille))
+        T, E = V.gillespie(C, lam_o[k], mu_o[k], HC, int(reel[0]))
+        sims.append(V.sample(T, E, grille))
     S[f"c_{cle}_x"] = reel; S[f"c_{cle}_moy"] = moy; S[f"c_{cle}_q05"] = q05; S[f"c_{cle}_q95"] = q95
     S[f"c_{cle}_sims"] = np.array(sims)
     R.setdefault("court", {})[cle] = dict(lam=float(lam_o[k]), mu=float(mu_o[k]), x0=int(reel[0]), x1=int(reel[-1]),
@@ -383,11 +396,12 @@ print("court :", R["court"])
 # =====================================================================
 # 6. Prévision à 24 h
 # =====================================================================
-def prevision_24h(ii, vv, ll, cap, jours, cpt, cle):
+def prevision_24h(ii, vv, ll, cap, jours, cpt, apprentissage, cle=None):
+    """cle : préfixe des séries gardées pour les figures."""
     lignes = {}
-    for j in jours:
-        autres = [x for x in jours if x != j]
-        s_o = sum(cpt[x] for x in autres)
+    prevus = [j for j in jours if apprentissage(j)]
+    for j in prevus:
+        s_o = sum(cpt[x] for x in apprentissage(j))
         lam_o, mu_o = taux_depuis(s_o)
         idx = D.indices(ii, j, j + timedelta(hours=24) - timedelta(minutes=1))
         reel = vv[idx]
@@ -397,22 +411,25 @@ def prevision_24h(ii, vv, ll, cap, jours, cpt, cle):
         lam_i, mu_i = taux_depuis(cpt[j])
         d = {}
         for nom, (la, m_) in {"constant": (lam_c, mu_c), "creneaux": (lam_o, mu_o), "interne": (lam_i, mu_i)}.items():
-            lois = V.lois_par_minute(cap, la, m_, HC, n0)[:len(reel)]
+            lois = V.laws(cap, la, m_, HC, n0)[:len(reel)]
             moy, q05, q95 = bande(lois)
             d[nom] = dict(mae=float(np.abs(moy - reel).mean()), couverture=float(((reel >= q05) & (reel <= q95)).mean()))
-            S[f"j_{cle}_{j:%d}_{nom}_moy"] = moy; S[f"j_{cle}_{j:%d}_{nom}_q05"] = q05; S[f"j_{cle}_{j:%d}_{nom}_q95"] = q95
+            if cle:
+                S[f"j_{cle}_{j:%d}_{nom}_moy"] = moy; S[f"j_{cle}_{j:%d}_{nom}_q05"] = q05; S[f"j_{cle}_{j:%d}_{nom}_q95"] = q95
         d["n0"] = n0
         d["lam_c"] = float(lam_c[0]); d["mu_c"] = float(mu_c[0])
-        S[f"j_{cle}_{j:%d}_x"] = reel
+        if cle:
+            S[f"j_{cle}_{j:%d}_x"] = reel
         lignes[f"{j:%d}"] = d
     for nom in ("constant", "creneaux", "interne"):
-        lignes[f"moy_{nom}"] = dict(mae=float(np.mean([lignes[f"{j:%d}"][nom]["mae"] for j in jours])),
-                                   couverture=float(np.mean([lignes[f"{j:%d}"][nom]["couverture"] for j in jours])))
+        lignes[f"moy_{nom}"] = dict(mae=float(np.mean([lignes[f"{j:%d}"][nom]["mae"] for j in prevus])),
+                                   couverture=float(np.mean([lignes[f"{j:%d}"][nom]["couverture"] for j in prevus])))
     return lignes
 
 
-R["prev24h"] = dict(gdl=prevision_24h(inst, velos, libres, C, JOURS, CPT, "gdl"),
-                    nation=prevision_24h(inst_n, velos_n, libres_n, Cn, JN, CPTN, "nat"))
+R["prev24h"] = dict(gdl=prevision_24h(inst, velos, libres, C, JOURS, CPT, autres_jours(JOURS), "gdl"),
+                    nation=prevision_24h(inst_n, velos_n, libres_n, Cn, JN, CPTN, autres_jours(JN), "nat"),
+                    gdl_glissant=prevision_24h(inst, velos, libres, C, JOURS, CPT, jours_passes(JOURS)))
 for st in R["prev24h"]:
     for k_, d in R["prev24h"][st].items():
         print(st, k_, d)
@@ -422,7 +439,7 @@ for st in R["prev24h"]:
 # =====================================================================
 M = np.eye(C + 1)
 for k in range(NB):
-    M = M @ expm(HC * V.generateur(C, lam_all[k], mu_all[k]))
+    M = M @ expm(HC * V.generator(C, lam_all[k], mu_all[k]))
 vp = np.linalg.eigvals(M)
 modules = np.sort(np.abs(vp))[::-1]
 w, vec = np.linalg.eig(M.T)
@@ -433,7 +450,7 @@ etats = np.arange(C + 1)
 lois_p = [nu]
 p = nu.copy()
 for k in range(NB):
-    P1 = expm(V.generateur(C, lam_all[k], mu_all[k]) / 60)
+    P1 = expm(V.generator(C, lam_all[k], mu_all[k]) / 60)
     for _ in range(120):
         p = p @ P1
         lois_p.append(p)
@@ -457,7 +474,7 @@ print("périodique :", R["periodique"])
 # quatre jours depuis mardi 0 h
 idx = D.indices(inst, JOURS[0], JOURS[3] + timedelta(hours=24))
 reel4 = velos[idx]
-lois4 = V.lois_par_minute(C, np.tile(lam_all, 4), np.tile(mu_all, 4), HC, int(reel4[0]))[:len(reel4)]
+lois4 = V.laws(C, np.tile(lam_all, 4), np.tile(mu_all, 4), HC, int(reel4[0]))[:len(reel4)]
 moy4, q05_4, q95_4 = bande(lois4)
 R["quatre_jours"] = dict(n0=int(reel4[0]), couverture=float(((reel4 >= q05_4) & (reel4 <= q95_4)).mean()),
                          mae=float(np.abs(moy4 - reel4).mean()),
@@ -472,8 +489,8 @@ grille = np.arange(1441) / 60
 n0s = rng.choice(C + 1, size=NSIM, p=nu / nu.sum())
 sims = np.zeros((NSIM, 1441), dtype=int)
 for i in range(NSIM):
-    T, E = V.gillespie_creneaux(C, lam_all, mu_all, HC, int(n0s[i]), rng)
-    sims[i] = V.echantillonner(T, E, grille)
+    T, E = V.gillespie_slots(C, lam_all, mu_all, HC, int(n0s[i]))
+    sims[i] = V.sample(T, E, grille)
 moy_mc = sims.mean(axis=0)
 ecart_type = sims.std(axis=0).max()
 duree_pleine = (sims[:, :-1] == C).sum(axis=1)          # minutes à saturation dans la journée
@@ -527,7 +544,7 @@ grille = np.arange(len(reel)) / 60
 
 
 def mae_exact(la, m_):
-    lois = V.lois_par_minute(C, la, m_, HC, n0)[:len(reel)]
+    lois = V.laws(C, la, m_, HC, n0)[:len(reel)]
     moy, _, _ = bande(lois)
     return float(np.abs(moy - reel).mean()), float(moy[720])
 
@@ -537,7 +554,7 @@ def mae_fige(la, m_, nsim=3000):
     tot = np.zeros(len(reel))
     for _ in range(nsim):
         T, E = gillespie_fige(C, la, m_, HC, 24.0, n0, rng)
-        tot += V.echantillonner(T, E, grille)
+        tot += V.sample(T, E, grille)
     moy = tot / nsim
     return float(np.abs(moy - reel).mean()), float(moy[720])
 
@@ -558,7 +575,7 @@ def lots(ii, vv, ll, jours):
             idx = D.indices(ii, j + timedelta(hours=HC * k), j + timedelta(hours=HC * (k + 1)))
             if len(idx) < 2:
                 continue
-            n_d, t_d, n_p, t_p = V.estimer_taux(vv[idx], ll[idx])
+            n_d, t_d, n_p, t_p = V.estimate(vv[idx], ll[idx], 1 / 60)
             d = np.diff(vv[idx])
             obs_p += int((d >= 2).sum()); obs_m += int((d <= -2).sum())
             a = n_d / t_d / 60 if t_d > 0 else 0.0
@@ -598,7 +615,7 @@ R["rafales"] = dict(
 j0 = i_w.index(datetime(2026, 5, 24, 20, 45)); j1 = i_w.index(datetime(2026, 5, 24, 20, 55))
 jm = i_w.index(datetime(2026, 5, 24, 20, 53))
 idx = D.indices(i_w, datetime(2026, 5, 24, 18), datetime(2026, 5, 24, 20))
-n_d, t_d, n_p, t_p = V.estimer_taux(v_w[idx], l_w[idx])
+n_d, t_d, n_p, t_p = V.estimate(v_w[idx], l_w[idx], 1 / 60)
 R["rafales"]["gdl"] = dict(x0=int(v_w[j0]), x1=int(v_w[j1]), baisse=int(v_w[j0] - v_w[j1]),
                            saut_minute=int(v_w[jm] - v_w[jm + 1]), taux_18_20=float(n_p / t_p),
                            p_minute=float(poisson.sf(v_w[jm] - v_w[jm + 1] - 1, n_p / t_p / 60)),
@@ -609,18 +626,18 @@ print("rafales :", R["rafales"])
 # 10. Exemples numériques pour la partie théorique
 # =====================================================================
 ex = {}
-Q = V.generateur(C, lam_all[3], mu_all[3])                 # pointe du matin, 6-8 h
+Q = V.generator(C, lam_all[3], mu_all[3])                 # pointe du matin, 6-8 h
 ex["pointe"] = dict(lam=float(lam_all[3]), mu=float(mu_all[3]),
-                    sat_depuis_10=float(V.temps_moyen_atteinte(Q, [C])[10]),
-                    sat_depuis_0=float(V.temps_moyen_atteinte(Q, [C])[0]))
-Q = V.generateur(C, lam_all[4], mu_all[4])                 # creneau equilibre, 8-10 h
+                    sat_depuis_10=float(V.mean_hitting(Q, [C])[10]),
+                    sat_depuis_0=float(V.mean_hitting(Q, [C])[0]))
+Q = V.generator(C, lam_all[4], mu_all[4])                 # creneau equilibre, 8-10 h
 rho = lam_all[4] / mu_all[4]
 ex["equil"] = dict(lam=float(lam_all[4]), mu=float(mu_all[4]), rho=float(rho),
-                   sortie_depuis_30=float(V.temps_moyen_atteinte(Q, [0, C])[30]),
-                   vide_depuis_30=float(V.temps_moyen_atteinte(Q, [0])[30]),
-                   sat_depuis_30=float(V.temps_moyen_atteinte(Q, [C])[30]),
+                   sortie_depuis_30=float(V.mean_hitting(Q, [0, C])[30]),
+                   vide_depuis_30=float(V.mean_hitting(Q, [0])[30]),
+                   sat_depuis_30=float(V.mean_hitting(Q, [C])[30]),
                    p_sat_avant_vide_30=float((1 - rho ** (-30)) / (1 - rho ** (-C))))
-ex["relax_rho1"] = float(1 / V.trou_spectral(45, 4.0, 4.0))
+ex["relax_rho1"] = float(1 / V.spectral_gap(45, 4.0, 4.0))
 ex["relax_rho1_approx"] = float(46 ** 2 / (np.pi ** 2 * 4.0))
 ex["melange_rho1"] = t_melange(45, 4.0, 4.0)
 R["exemples"] = ex

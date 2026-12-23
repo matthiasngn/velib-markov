@@ -1,5 +1,7 @@
 """Numerical checks of velib.py against the closed-form results of the paper."""
 
+import random as rd
+
 import numpy as np
 import pytest
 from scipy.linalg import expm
@@ -17,16 +19,16 @@ def tv(p, q):
 
 @pytest.mark.parametrize("C, lam, mu", CASES)
 def test_stationary_law_is_invariant(C, lam, mu):
-    pi = V.loi_stationnaire(C, lam, mu)
+    pi = V.stationary(C, lam, mu)
     assert pi.sum() == pytest.approx(1.0)
-    assert np.allclose(pi @ V.generateur(C, lam, mu), 0.0, atol=1e-12)
+    assert np.allclose(pi @ V.generator(C, lam, mu), 0.0, atol=1e-12)
 
 
 def test_stationary_law_closed_form():
     C, rho = 12, 0.7
     n = np.arange(C + 1)
-    assert np.allclose(V.loi_stationnaire(C, rho, 1.0), rho**n * (1 - rho) / (1 - rho ** (C + 1)))
-    assert np.allclose(V.loi_stationnaire(C, 3.0, 3.0), 1 / (C + 1))
+    assert np.allclose(V.stationary(C, rho, 1.0), rho**n * (1 - rho) / (1 - rho ** (C + 1)))
+    assert np.allclose(V.stationary(C, 3.0, 3.0), 1 / (C + 1))
 
 
 # ---------- spectrum (Theorem 3.3) ----------
@@ -36,13 +38,13 @@ def test_spectrum_of_the_generator(C, lam, mu):
     k = np.arange(1, C + 1)
     s = -(lam + mu) + 2 * np.sqrt(lam * mu) * np.cos(k * np.pi / (C + 1))
     expected = np.sort(np.append(s, 0.0))
-    computed = np.sort(np.linalg.eigvals(V.generateur(C, lam, mu)).real)
+    computed = np.sort(np.linalg.eigvals(V.generator(C, lam, mu)).real)
     assert np.allclose(computed, expected, atol=1e-8 * (lam + mu))
 
 
 @pytest.mark.parametrize("C, lam, mu", CASES)
 def test_eigenvectors(C, lam, mu):
-    Q, rho, n = V.generateur(C, lam, mu), lam / mu, np.arange(C + 1)
+    Q, rho, n = V.generator(C, lam, mu), lam / mu, np.arange(C + 1)
     for k in (1, 2, C):
         theta = k * np.pi / (C + 1)
         f = rho ** (-n / 2) * (np.sin((n + 1) * theta) - rho ** (-0.5) * np.sin(n * theta))
@@ -52,18 +54,18 @@ def test_eigenvectors(C, lam, mu):
 
 @pytest.mark.parametrize("C, lam, mu", CASES)
 def test_spectral_gap(C, lam, mu):
-    gap = V.trou_spectral(C, lam, mu)
-    eig = np.sort(np.linalg.eigvals(V.generateur(C, lam, mu)).real)
+    gap = V.spectral_gap(C, lam, mu)
+    eig = np.sort(np.linalg.eigvals(V.generator(C, lam, mu)).real)
     assert gap == pytest.approx(-eig[-2], rel=1e-8)
     closed = (np.sqrt(lam) - np.sqrt(mu)) ** 2 + 4 * np.sqrt(lam * mu) * np.sin(np.pi / (2 * (C + 1))) ** 2
     assert gap == pytest.approx(closed, rel=1e-10)
 
 
-# ---------- convergence (Theorems 2.6 and 3.4) ----------
+# ---------- convergence (Theorems 2.18 and 3.4) ----------
 
 @pytest.mark.parametrize("C, lam, mu", [(10, 2.0, 3.0), (20, 4.0, 4.0)])
 def test_distance_to_equilibrium_bounds(C, lam, mu):
-    Q, pi, gap = V.generateur(C, lam, mu), V.loi_stationnaire(C, lam, mu), V.trou_spectral(C, lam, mu)
+    Q, pi, gap = V.generator(C, lam, mu), V.stationary(C, lam, mu), V.spectral_gap(C, lam, mu)
     rho, n, theta = lam / mu, np.arange(C + 1), np.pi / (C + 1)
     f1 = rho ** (-n / 2) * (np.sin((n + 1) * theta) - rho ** (-0.5) * np.sin(n * theta))
     for i in (0, C // 2, C):
@@ -76,14 +78,14 @@ def test_distance_to_equilibrium_bounds(C, lam, mu):
 
 def test_doeblin_contraction():
     C, lam, mu, h = 10, 2.0, 3.0, 1.0
-    Q, pi = V.generateur(C, lam, mu), V.loi_stationnaire(C, lam, mu)
+    Q, pi = V.generator(C, lam, mu), V.stationary(C, lam, mu)
     delta = expm(h * Q).min(axis=0).sum()
     assert delta > 0
     for t in (1.0, 3.0, 7.5):
         assert tv(expm(t * Q)[0], pi) <= (1 - delta) ** np.floor(t / h) + 1e-12
 
 
-# ---------- hitting times (Corollary 3.6) ----------
+# ---------- hitting times (Corollary 3.7) ----------
 
 def mean_time_to_empty(C, lam, mu):
     n, rho = np.arange(C + 1), lam / mu
@@ -95,14 +97,14 @@ def mean_time_to_empty(C, lam, mu):
 @pytest.mark.parametrize("lam, mu", [(2.0, 3.0), (4.0, 4.0), (6.0, 2.0)])
 def test_mean_time_to_empty(lam, mu):
     C = 15
-    m = V.temps_moyen_atteinte(V.generateur(C, lam, mu), [0])
+    m = V.mean_hitting(V.generator(C, lam, mu), [0])
     assert np.allclose(m, mean_time_to_empty(C, lam, mu), rtol=1e-8)
 
 
 def test_mean_time_to_fill_at_the_morning_rush():
     # Section 3.4: Gare de Lyon, 6-8 am rates, a station holding 10 bikes fills up in 3.7 h on average
     C, lam, mu = 45, 10.050761421319809, 0.5
-    m = V.temps_moyen_atteinte(V.generateur(C, lam, mu), [C])
+    m = V.mean_hitting(V.generator(C, lam, mu), [C])
     assert m[10] == pytest.approx(3.664629285144825, rel=1e-9)
     # filling is emptying for the mirrored station (bikes <-> free docks)
     assert np.allclose(m, mean_time_to_empty(C, mu, lam)[::-1], rtol=1e-8)
@@ -111,7 +113,7 @@ def test_mean_time_to_fill_at_the_morning_rush():
 @pytest.mark.parametrize("lam, mu", [(2.0, 3.0), (4.0, 4.0)])
 def test_probability_to_fill_before_emptying(lam, mu):
     C, rho = 12, lam / mu
-    Q = V.generateur(C, lam, mu)
+    Q = V.generator(C, lam, mu)
     inner = np.arange(1, C)
     h = np.zeros(C + 1)
     h[C] = 1.0
@@ -121,18 +123,25 @@ def test_probability_to_fill_before_emptying(lam, mu):
     assert np.allclose(h, closed)
 
 
-# ---------- exact law minute by minute ----------
+# ---------- exact law minute by minute (Lemma 2.13) ----------
 
-def test_laws_per_minute_match_the_semigroup():
+@pytest.mark.parametrize("C, lam, mu", CASES)
+def test_one_minute_matrix_matches_expm(C, lam, mu):
+    exact = expm(V.generator(C, lam, mu) / 60)
+    for n0 in (0, C // 2, C):
+        assert np.abs(V.laws(C, [lam], [mu], 1 / 60, n0)[1] - exact[n0]).max() < 1e-13
+
+
+def test_laws_match_the_semigroup():
     C, n0 = 20, 5
-    lam_tab, mu_tab = np.array([3.0, 0.5, 6.0]), np.array([1.0, 4.0, 6.0])
-    laws = V.lois_par_minute(C, lam_tab, mu_tab, 2, n0)
+    lams, mus = [3.0, 0.5, 6.0], [1.0, 4.0, 6.0]
+    laws = V.laws(C, lams, mus, 2, n0)
     assert laws.shape == (3 * 120 + 1, C + 1)
     assert np.allclose(laws.sum(axis=1), 1.0)
     p = np.zeros(C + 1)
     p[n0] = 1.0
-    for lam, mu in zip(lam_tab, mu_tab):
-        p = p @ expm(2.0 * V.generateur(C, lam, mu))
+    for lam, mu in zip(lams, mus):
+        p = p @ expm(2.0 * V.generator(C, lam, mu))
     assert np.allclose(laws[-1], p, atol=1e-10)
 
 
@@ -143,7 +152,7 @@ def test_quantile():
     assert V.quantile(law, 0.95) == 3
 
 
-# ---------- simulation ----------
+# ---------- simulation (Section 5) ----------
 
 def occupation(times, states, C, t_end):
     out = np.zeros(C + 1)
@@ -152,60 +161,64 @@ def occupation(times, states, C, t_end):
 
 
 def test_gillespie_settles_on_the_stationary_law():
+    rd.seed(1)
     C, lam, mu, T = 15, 3.0, 3.5, 20_000.0
-    times, states = V.gillespie(C, lam, mu, T, C // 2, np.random.default_rng(1))
-    assert ((states >= 0) & (states <= C)).all()
+    times, states = V.gillespie(C, lam, mu, T, C // 2)
+    assert min(states) >= 0 and max(states) <= C
     assert (np.abs(np.diff(states)) == 1).all()
-    assert tv(occupation(times, states, C, T), V.loi_stationnaire(C, lam, mu)) < 0.02
+    assert tv(occupation(times, states, C, T), V.stationary(C, lam, mu)) < 0.02
+
+
+def test_gillespie_stops_when_no_jump_is_possible():
+    assert V.gillespie(5, 0, 2.0, 10.0, 0) == ([0], [0])
 
 
 def test_slots_with_equal_rates_behave_like_constant_rates():
+    rd.seed(2)
     C, lam, mu = 10, 2.0, 2.5
-    times, states = V.gillespie_creneaux(C, np.full(40, lam), np.full(40, mu), 500.0, 5, np.random.default_rng(2))
-    assert tv(occupation(times, states, C, 40 * 500.0), V.loi_stationnaire(C, lam, mu)) < 0.02
+    times, states = V.gillespie_slots(C, [lam] * 40, [mu] * 40, 500.0, 5)
+    assert tv(occupation(times, states, C, 40 * 500.0), V.stationary(C, lam, mu)) < 0.02
 
 
 def test_simulated_mean_matches_the_exact_law():
-    C, n0, hc = 20, 2, 2.0
-    lam_tab, mu_tab = np.array([6.0, 1.0, 3.0]), np.array([1.0, 5.0, 3.0])
-    grid = np.arange(0, 3 * hc + 1e-9, 1 / 60)
-    rng = np.random.default_rng(3)
-    paths = np.array([
-        V.echantillonner(*V.gillespie_creneaux(C, lam_tab, mu_tab, hc, n0, rng), grid) for _ in range(3000)
-    ])
-    exact = V.lois_par_minute(C, lam_tab, mu_tab, hc, n0) @ np.arange(C + 1)
+    rd.seed(3)
+    C, n0, h = 20, 2, 2.0
+    lams, mus = [6.0, 1.0, 3.0], [1.0, 5.0, 3.0]
+    grid = np.arange(0, 3 * h + 1e-9, 1 / 60)
+    paths = np.array([V.sample(*V.gillespie_slots(C, lams, mus, h, n0), grid) for _ in range(3000)])
+    exact = V.laws(C, lams, mus, h, n0) @ np.arange(C + 1)
     assert np.abs(paths.mean(axis=0) - exact).max() < 0.3
 
 
-def test_echantillonner():
-    times, states = np.array([0.0, 1.0, 2.5]), np.array([3, 4, 3])
-    assert V.echantillonner(times, states, np.array([0.0, 0.99, 1.0, 2.0, 3.0])).tolist() == [3, 3, 4, 4, 3]
+def test_sample():
+    assert V.sample([0.0, 1.0, 2.5], [3, 4, 3], [0.0, 0.99, 1.0, 2.0, 3.0]) == [3, 3, 4, 4, 3]
 
 
 # ---------- estimation (Section 4) ----------
 
 def test_counts_and_exposures():
-    velos = np.array([2, 3, 3, 1, 0, 0, 2])
-    libres = np.array([3, 2, 0, 4, 5, 5, 3])
-    depots, t_depot, prises, t_prise = V.estimer_taux(velos, libres)
-    assert (depots, prises) == (3, 3)  # +1, +2 / -2, -1
-    assert t_depot == pytest.approx(5 / 60)  # minutes with a free dock before each step
-    assert t_prise == pytest.approx(4 / 60)  # minutes with a bike before each step
+    bikes = [2, 3, 3, 1, 0, 0, 2]
+    free = [3, 2, 0, 4, 5, 5, 3]
+    nb_in, t_in, nb_out, t_out = V.estimate(bikes, free, 1 / 60)
+    assert (nb_in, nb_out) == (3, 3)  # +1, +2 / -2, -1
+    assert t_in == pytest.approx(5 / 60)  # minutes with a free dock before each step
+    assert t_out == pytest.approx(4 / 60)  # minutes with a bike before each step
 
 
 def test_confidence_interval():
-    rate, low, high = V.intervalle(100, 20.0)
+    rate, low, high = V.interval(100, 20.0)
     assert rate == pytest.approx(5.0)
     assert low == pytest.approx(5.0 * np.exp(-1.96 / 10))
     assert high == pytest.approx(5.0 * np.exp(1.96 / 10))
 
 
 def test_rates_recovered_from_minute_readings():
+    rd.seed(4)
     C, lam, mu = 60, 2.0, 2.0
-    times, states = V.gillespie(C, lam, mu, 5_000.0, 30, np.random.default_rng(4))
-    velos = V.echantillonner(times, states, np.arange(0.0, 5_000.0, 1 / 60))
-    depots, t_depot, prises, t_prise = V.estimer_taux(velos, C - velos)
-    # minute sampling hides a deposit and a pick-up falling in the same minute (Section 4.3)
-    assert depots / t_depot == pytest.approx(lam, rel=0.08)
-    assert prises / t_prise == pytest.approx(mu, rel=0.08)
-    assert depots / t_depot - prises / t_prise == pytest.approx(lam - mu, abs=0.1)
+    times, states = V.gillespie(C, lam, mu, 5_000.0, 30)
+    bikes = np.array(V.sample(times, states, np.arange(0.0, 5_000.0, 1 / 60)))
+    nb_in, t_in, nb_out, t_out = V.estimate(bikes, C - bikes, 1 / 60)
+    # minute sampling hides a return and a pick-up falling in the same minute (Section 4.3)
+    assert nb_in / t_in == pytest.approx(lam, rel=0.08)
+    assert nb_out / t_out == pytest.approx(mu, rel=0.08)
+    assert nb_in / t_in - nb_out / t_out == pytest.approx(lam - mu, abs=0.1)
