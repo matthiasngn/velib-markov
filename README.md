@@ -4,7 +4,7 @@
 
 A Paris bike-sharing station modelled as a continuous-time birth–death chain (an M/M/1/C queue), calibrated by maximum likelihood on minute-by-minute data and tested out of sample. The repository holds the paper and the code that produces every number, table and figure in it.
 
-**Paper:** [`paper/article.pdf`](paper/article.pdf), 12 pages, in French with an English abstract.
+**Paper:** [`paper/article.pdf`](paper/article.pdf), November 2026, 12 pages, in French with an English abstract.
 
 ![24-hour out-of-sample forecasts at Gare de Lyon](docs/img/fig_jour.png)
 
@@ -13,9 +13,9 @@ A Paris bike-sharing station modelled as a continuous-time birth–death chain (
 ## Results
 
 - Likelihood-ratio tests reject constant rates within a day ($p < 10^{-27}$).
-- With rates constant on two-hour slots, out-of-sample 90% prediction bands cover 88% of the observed minutes at a two-hour horizon.
+- With rates constant on two-hour slots, out-of-sample 90% prediction bands cover 88% of the observed minutes at a two-hour horizon, and 86% when the rates are estimated on past days only.
 - The stationary law is never observed. Mixing times (5 to 48 hours) are longer than the time over which the rates stay constant, so what matters is the periodic regime of the inhomogeneous chain, which forgets its initial state by a factor 0.13 per day.
-- Two numerical shortcuts in the preliminary study (counting only ±1 jumps, freezing the rates between jumps) had lowered its midday forecast by 16 bikes.
+- Two common numerical shortcuts, counting only ±1 jumps and freezing the rates between jumps, bias a midday forecast by 17 bikes.
 
 ## Model
 
@@ -31,10 +31,10 @@ From a path observed on $[0, T]$ with $N^\uparrow$ returns and $N^\downarrow$ pi
 
 The paper covers:
 
-1. **Probabilistic tools.** Existence, uniqueness and geometric convergence of the stationary law by a Doeblin contraction; the full spectrum of the generator, with lower and upper bounds on the distance to equilibrium; closed-form hitting times.
+1. **Probabilistic tools.** Random variables, densities, the exponential law and the Poisson process, from measure theory up; existence, uniqueness and geometric convergence of the stationary law by a Doeblin contraction; the full spectrum of the generator, with lower and upper bounds on the distance to equilibrium; closed-form hitting times.
 2. **Estimation.** Likelihood with exposure times, confidence intervals, likelihood-ratio tests, and what minute sampling hides.
-3. **Simulation and exact computation.** Gillespie's algorithm with rates constant on slots, and the exact law of $X_t$ minute by minute from matrix exponentials.
-4. **Data.** Why the stationary law fails, intraday seasonality, out-of-sample forecasts at 2 and 24 hours, the periodic regime, quality of service, and departures from the Poisson assumption (grouped arrivals, regulation trucks).
+3. **Simulation and exact computation.** Gillespie's algorithm with rates constant on slots, the exact law of $X_t$ minute by minute by uniformisation, and the bias of two common shortcuts.
+4. **Data.** Why the stationary law fails, intraday seasonality, out-of-sample forecasts at 2 and 24 hours (cross-validated, then walk-forward), the periodic regime, quality of service, and departures from the Poisson assumption (grouped arrivals, regulation trucks).
 5. **Discussion.** The same framework in limit order books, credit-rating migration and backtesting.
 
 <table>
@@ -65,15 +65,15 @@ cd paper && pdflatex article.tex && pdflatex article.tex
 
 `make all` runs the same steps. The simulations use fixed seeds, so a rerun gives the same numbers.
 
-No number is typed into the paper by hand. The sources in `paper/parts/` hold placeholders such as `@@couv2h_en@@`, which `remplir.py` fills from `results/resultats.json`, and the listing in the appendix is `code/velib.py` itself.
+The computed numbers are not typed into the paper by hand. The sources in `paper/parts/` hold placeholders such as `@@couv2h@@`, which `remplir.py` fills from `results/resultats.json`, and the listing in Appendix A is `code/velib.py` itself, line for line.
 
-`pytest` runs 35 checks of `velib.py` against closed-form results from the paper: stationary law, eigenvalues and eigenvectors of the generator, spectral gap, convergence bounds, Doeblin contraction, hitting times, exact transient law and estimators.
+`pytest` runs 41 checks. One compares the listing printed in the paper with `code/velib.py`; the others test `velib.py` against closed-form results from the paper: stationary law, eigenvalues and eigenvectors of the generator, spectral gap, convergence bounds, Doeblin contraction, hitting times, exact transient law and estimators.
 
 ## Repository layout
 
 ```
 code/
-  velib.py            simulation, estimation and exact computation (Appendix A of the paper)
+  velib.py            simulation, estimation and exact computation (printed in Appendix A)
   parse_releves.py    raw minute tables -> data/*.csv
   donnees.py          loads the CSV files on a one-minute grid
   calculs.py          all computations -> results/resultats.json and results/series.npz
@@ -89,7 +89,7 @@ tests/                checks of velib.py against the theory
 docs/img/             PNG copies of the figures for this page
 ```
 
-The code and its comments are in French, like the paper.
+`velib.py` uses only `random` and NumPy, with English names. The other scripts are commented in French, like the paper.
 
 ## Data
 
@@ -106,7 +106,7 @@ Formats, coverage and cleaning steps are in [`data/README.md`](data/README.md).
 
 ## Background
 
-This work started as my TIPE, the research project of the French *classes préparatoires*, defended at the Mines-Ponts oral exams in June 2026 (MP*, Lycée Sainte-Geneviève). The paper, written in November 2026, extends it and corrects two numerical biases of that first version (Section 5.2).
+This work started as my TIPE, the research project of the French *classes préparatoires*, defended at the Mines-Ponts oral exams in June 2026 (MP*, Lycée Sainte-Geneviève). The paper reworks and extends my individual part of it.
 
 ## License
 

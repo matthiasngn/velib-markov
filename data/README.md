@@ -29,6 +29,6 @@ The state of the model is $X_t$ = `mecaniques` + `electriques`. Capacities are 4
 
 ## Cleaning
 
-`code/parse_releves.py` turned the raw minute tables into these files: duplicate readings removed, recordings split wherever more than ten minutes are missing, and two misread capacity values discarded. The raw exports are not included.
+`code/parse_releves.py` turned the raw minute tables into these files: duplicate readings are removed, and recordings are split wherever more than ten minutes are missing. The capacity field, wrong in two readings, is not used. The raw exports are not included.
 
 About one minute per hour is missing. `code/donnees.py` fills each gap with the last known reading when it loads the files.
