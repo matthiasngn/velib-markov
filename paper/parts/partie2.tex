@@ -36,10 +36,10 @@ Cette loi vérifie l'équilibre détaillé $\pi_n\lambda=\pi_{n+1}\mu$ pour $0\l
 
 \begin{corollaire}[indicateurs de service]\label{cor:indicateurs}
 Sous $\pi$~:
-\begin{enumerate}[label=(\roman*)]
+\begin{enumerate}[label=(\roman*),widest=iii]
 \item la station est vide une fraction $\pi_0$ du temps et pleine une fraction $\pi_C$~;
 \item les fractions de retraits et de dépôts refusés valent $\pi_0$ et $\pi_C$~;
-\item $\EE_\pi[X]=\dfrac{\rho}{1-\rho}-\dfrac{(C+1)\rho^{C+1}}{1-\rho^{C+1}}$ si $\rho\neq1$, et $C/2$ si $\rho=1$~;
+\item $\EE_\pi[X]=\dfrac{\rho}{1-\rho}-\dfrac{(C+1)\rho^{C+1}}{1-\rho^{C+1}}$ si~$\rho\neq1$, et~$C/2$ si~${\rho=1}$~;
 \item quand $C\to+\infty$, $\pi_0\to(1-\rho)^+$ et $\pi_C\to(1-1/\rho)^+$.
 \end{enumerate}
 \end{corollaire}
@@ -140,7 +140,7 @@ Si $\rho=1$, $\PP_n(T_C<T_0)=n/C$ et $\EE_n[T_0]=n(2C-n+1)/(2\mu)$.
 La fonction $h(n)=\PP_n(T_C<T_0)$ vérifie $h(0)=0$, $h(C)=1$ et, par le même argument de premier saut, $(Qh)(n)=0$ pour $0<n<C$, soit $\lambda\big(h(n+1)-h(n)\big)=\mu\big(h(n)-h(n-1)\big)$~: les accroissements de $h$ forment une suite géométrique de raison $1/\rho$. Pour le temps de vidage, $\tau_n=\EE_n[T_{n-1}]$ vérifie $\tau_C=1/\mu$ et, en conditionnant par le premier saut, $\tau_n=1/\mu+\rho\,\tau_{n+1}$. Donc $\tau_n=\frac1\mu\sum_{j=0}^{C-n}\rho^j$ et $\EE_n[T_0]=\sum_{m=1}^n\tau_m$.
 \end{proof}
 
-Ces quantités ont une lecture opérationnelle. Avec les taux de la pointe du matin à Gare de Lyon ($\hat\lambda=@@lam_pointe@@\hr$, $\hat\mu=@@mu_pointe@@\hr$, section~\ref{sec:saison}), une station à 10 vélos sature en moyenne en @@sat10@@~h. Avec ceux du créneau 8~h--10~h, presque équilibré ($\hat\rho=@@rho_equil@@$), une station à 30 vélos atteint $0$ ou $C$ en @@sortie30@@~h en moyenne (proposition~\ref{prop:atteinte}, résolue numériquement), et sature avant de se vider avec probabilité @@psat30@@. Le bruit poissonnien seul ne fait pas basculer une station en quelques heures~: ce sont les déséquilibres $\lambda\neq\mu$ qui produisent les cycles de remplissage.
+Avec les taux de la pointe du matin à Gare de Lyon ($\hat\lambda=@@lam_pointe@@\hr$, $\hat\mu=@@mu_pointe@@\hr$, section~\ref{sec:saison}), une station qui contient 10 vélos sature en moyenne en @@sat10@@~h. Avec ceux du créneau 8~h--10~h, presque équilibré ($\hat\rho=@@rho_equil@@$), une station à 30 vélos atteint $0$ ou $C$ en @@sortie30@@~h en moyenne (proposition~\ref{prop:atteinte}, résolue numériquement) et sature avant de se vider avec probabilité @@psat30@@. À taux équilibrés, la station met donc plus d'une journée à atteindre un bord~; les remplissages observés en quelques heures traduisent un déséquilibre $\lambda\neq\mu$.
 
 \section{Estimation statistique}\label{sec:estimation}
 
@@ -174,7 +174,7 @@ suit asymptotiquement la loi $\chi^2(K-1)$ sous $H_0$ (théorème de Wilks). En 
 
 \subsection{Observation à la minute}\label{sec:minute}
 
-Les données sont des relevés à la minute et non des trajectoires continues. On compte comme dépôts la partie positive de chaque variation $\Delta$ entre deux relevés, comme retraits sa partie négative, et on mesure les expositions en minutes où un dépôt (au moins une borne libre) ou un retrait (au moins un vélo) est possible. Trois remarques s'imposent.
+Les données sont des relevés à la minute et non des trajectoires continues. On compte comme dépôts la partie positive de chaque variation $\Delta$ entre deux relevés, comme retraits sa partie négative, et on mesure les expositions en minutes où un dépôt (au moins une borne libre) ou un retrait (au moins un vélo) est possible.
 
 \paragraph{Compensation} Un dépôt et un retrait dans la même minute s'annulent. Si $A$ et $B$ sont les nombres de dépôts et de retraits d'une minute, de lois de Poisson de paramètres $a=\lambda/60$ et $b=\mu/60$, les taux étant exprimés en $\mathrm{h}^{-1}$, on observe $(A-B)^+$ et $(A-B)^-$, d'espérances $a-\EE[\min(A,B)]$ et $b-\EE[\min(A,B)]$, avec $\EE[\min(A,B)]\approx ab$. Le biais relatif de $\hat\lambda$ vaut environ $-\mu/60$, soit $-7$~\% pour $\mu=4\hr$, mais la dérive $\lambda-\mu$ est estimée sans biais. Sur la semaine à Gare de Lyon, les taux estimés prévoient @@paires@@ paires masquées~; compter séparément vélos mécaniques et électriques en révèle @@paires_vues@@, ce qui est une borne inférieure.
 
@@ -188,19 +188,19 @@ Les données sont des relevés à la minute et non des trajectoires continues. O
 
 \paragraph{Algorithme de Gillespie} Le lemme~\ref{lem:horloges} fournit un algorithme exact \cite{Gil77}~: dans l'état $n$, on tire un délai de loi $\mathcal{E}(q_n)$, puis un dépôt avec probabilité $\lambda\un_{n<C}/q_n$ et un retrait sinon (fonction \texttt{gillespie}, annexe~\ref{sec:code}).
 
-\paragraph{Taux constants par créneaux} Par absence de mémoire, on simule chaque créneau comme une chaîne homogène issue de l'état atteint à la fin du précédent. L'horloge qui dépasse la fin du créneau est abandonnée (fonction \texttt{gillespie\_creneaux}). L'algorithme est exact.
+\paragraph{Taux constants par créneaux} Par absence de mémoire, on simule chaque créneau comme une chaîne homogène issue de l'état atteint à la fin du précédent, en abandonnant l'horloge qui dépasse la fin du créneau (fonction \texttt{gillespie\_slots}). L'algorithme est exact.
 
-\paragraph{Calcul exact} La loi de $X_t$ s'obtient sans simulation~: sur le créneau $k$, $p(t+1\,\mathrm{min})=p(t)\,e^{Q_k/60}$ (proposition~\ref{prop:semigroupe}), soit une exponentielle de matrice $(C+1)\times(C+1)$ par créneau (fonction \texttt{lois\_par\_minute}). On en déduit l'espérance et la bande de prédiction à 90~\%, formée des quantiles à 5~\% et 95~\%. La simulation reste utile pour les fonctionnelles de trajectoire, comme le temps passé à saturation dans la journée. Sur @@nsim@@ trajectoires d'une journée, l'écart maximal entre la moyenne empirique et l'espérance exacte est de @@mc_ecart@@~vélo, pour une erreur type d'au plus @@mc_et@@~vélo.
+\paragraph{Calcul exact} La loi de $X_t$ s'obtient sans simulation~: sur le créneau $k$, $p(t+1\,\mathrm{min})=p(t)\,e^{Q_k/60}$ (proposition~\ref{prop:semigroupe}). La matrice $e^{Q_k/60}$ est calculée par la formule d'uniformisation~\eqref{eq:unif} tronquée à 40 termes (fonction \texttt{laws})~; elle diffère d'une exponentielle de matrice de référence de moins de $10^{-13}$. On en déduit l'espérance et la bande de prédiction à 90~\%, formée des quantiles à 5~\% et 95~\%. La simulation reste utile pour les fonctionnelles de trajectoire, comme le temps passé à saturation dans la journée. Sur @@nsim@@ trajectoires d'une journée, l'écart maximal entre la moyenne empirique et l'espérance exacte vaut @@mc_ecart@@~vélo, pour une erreur type d'au plus @@mc_et@@~vélo.
 
-\subsection{Deux biais numériques de l'étude préliminaire}\label{sec:biais}
+\subsection{Deux raccourcis numériques}\label{sec:biais}
 
-Le TIPE comptait seulement les variations unitaires ($|\Delta|=1$), ce qui écartait @@perte_dep@@~\% des dépôts et @@perte_pri@@~\% des retraits. Il simulait de plus la chaîne inhomogène en gelant les taux au dernier saut~: le délai jusqu'au saut suivant était tiré avec les taux du créneau courant, même s'il débordait sur les suivants. La nuit, les taux sont presque nuls~; un délai tiré vers 2~h pouvait dépasser la pointe de 7~h, alors manquée. Un plancher de $0{,}3\hr$ évitait qu'une simulation se bloque quand les deux taux étaient nuls.
+Deux raccourcis courants biaisent la prévision. Le premier ne compte que les variations unitaires ($|\Delta|=1$)~; il écarte ici @@perte_dep@@~\% des dépôts et @@perte_pri@@~\% des retraits. Le second simule la chaîne inhomogène en gelant les taux au dernier saut~: le délai jusqu'au saut suivant est tiré avec les taux du créneau courant, même s'il déborde sur les créneaux suivants. La nuit, les taux sont presque nuls, si bien qu'un délai tiré vers 2~h peut enjamber la pointe de 7~h. Il faut en outre un plancher artificiel sur les taux, ici $0{,}3\hr$, pour qu'une simulation ne s'arrête pas quand les deux taux s'annulent.
 
-Le tableau~\ref{tab:variantes} sépare les deux effets sur la journée du mardi 2 juin, avec des taux estimés sur cette même journée. Chacun des deux raccourcis abaisse la prévision de midi de @@baisse_min@@ à @@baisse_max@@ vélos~; ensemble, de @@biais12@@. C'est l'\og écart de niveau\fg{} que le TIPE attribuait à la régulation et au couplage entre stations. Corrigé, le modèle à créneaux suit la trajectoire du mardi à @@v_exact_mae@@~vélo près en moyenne. Ce résultat est obtenu en échantillon~; la section~\ref{sec:prevision} traite la prévision hors échantillon.
+Le tableau~\ref{tab:variantes} isole les deux effets sur la journée du mardi 2 juin, avec des taux estimés sur cette même journée. Chacun des deux raccourcis abaisse la prévision de midi de @@baisse_min@@ à @@baisse_max@@ vélos, et les deux ensemble de @@biais12@@, alors que la prévision exacte s'écarte de moins d'un vélo de la valeur observée. Un tel écart de niveau pourrait être attribué à tort à la régulation ou au couplage entre stations. Sans ces raccourcis, le modèle à créneaux suit la trajectoire du mardi à @@v_exact_mae@@~vélo près en moyenne. Ce résultat est obtenu en échantillon~; la section~\ref{sec:prevision} traite la prévision hors échantillon.
 
 \begin{table}[t]
 \centering\small
-\caption{Effet de l'estimateur et du schéma de simulation, mardi 2 juin, taux estimés sur la journée. EAM~: écart absolu moyen entre l'espérance simulée et la trajectoire sur 24~h. Valeur observée à midi~: @@reel12@@ vélos.}\label{tab:variantes}
+\caption{Effet de l'estimateur et du schéma de simulation, mardi 2 juin, taux estimés sur la journée. EAM~: écart absolu moyen entre l'espérance et la trajectoire sur 24~h. Valeur observée à midi~: @@reel12@@ vélos.}\label{tab:variantes}
 \begin{tabular}{@{}llcc@{}}
 \toprule
 Estimateur & Simulation & EAM & $\hat X_{12\,\mathrm{h}}$\\

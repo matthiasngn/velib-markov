@@ -1,6 +1,7 @@
 """Numerical checks of velib.py against the closed-form results of the paper."""
 
 import random as rd
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -8,11 +9,22 @@ from scipy.linalg import expm
 
 import velib as V
 
+ROOT = Path(__file__).resolve().parents[1]
 CASES = [(10, 2.0, 3.0), (45, 10.05, 0.5), (36, 2.1, 2.5), (8, 4.0, 4.0)]
 
 
 def tv(p, q):
     return 0.5 * np.abs(p - q).sum()
+
+
+# ---------- the paper prints this module (Appendix A) ----------
+
+def test_appendix_is_velib_py():
+    tex = (ROOT / "paper" / "article.tex").read_text(encoding="utf-8")
+    start = "\\begin{lstlisting}[style=py]\n"
+    listing = tex.split(start)[1].split("\\end{lstlisting}")[0]
+    assert tex.count(start) == 1
+    assert listing == (ROOT / "code" / "velib.py").read_text(encoding="utf-8")
 
 
 # ---------- stationary law (Proposition 3.1) ----------

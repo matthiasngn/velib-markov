@@ -100,7 +100,7 @@ plt.close(fig)
 fig, ax = plt.subplots(figsize=(COL, 1.85))
 h = np.arange(1, 24, 2)
 for taux, ic, couleur, dec, lab in [(S["lam_all"], S["lam_ic"], BLEU, -0.3, r"dépôts $\hat\lambda_k$"),
-                                     (S["mu_all"], S["mu_ic"], ORANGE, 0.3, r"prises $\hat\mu_k$")]:
+                                     (S["mu_all"], S["mu_ic"], ORANGE, 0.3, r"retraits $\hat\mu_k$")]:
     bas = np.where(np.isnan(ic[:, 1]), 0, taux - ic[:, 0])
     haut = np.where(np.isnan(ic[:, 1]), 0, ic[:, 1] - taux)
     ax.errorbar(h + dec, taux, yerr=[bas, haut], fmt="o", ms=2.6, color=couleur, elinewidth=0.7, capsize=0, label=lab)

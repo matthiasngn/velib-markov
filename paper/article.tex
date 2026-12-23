@@ -16,9 +16,11 @@
 \usepackage{titlesec}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdflang=fr, pdfauthor={Matthias Nguyen},
+  pdftitle={Modèle markovien d'une station Vélib' : régime stationnaire, calibration et limites}}
 
 \frenchsetup{StandardItemLabels=true}
-\setlist{nosep,leftmargin=1.3em}
+\setlist{nosep,leftmargin=*}
 \addto\captionsfrench{%
   \renewcommand{\proofname}{Preuve}%
   \renewcommand{\figurename}{Fig.}%
@@ -32,7 +34,7 @@
 \renewcommand{\headrulewidth}{0.4pt}
 
 % ---------- titres
-\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\section}{\normalfont\large\bfseries\raggedright}{\thesection}{0.6em}{}
 \titlespacing*{\section}{0pt}{9pt plus 2pt minus 2pt}{4pt plus 1pt}
 \titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
 \titlespacing*{\subsection}{0pt}{6pt plus 2pt minus 1pt}{3pt plus 1pt}
@@ -41,9 +43,9 @@
 
 % ---------- énoncés
 \newtheoremstyle{enonce}{3pt plus 1pt}{3pt plus 1pt}{\itshape}{}{\bfseries}{.}{0.4em}%
-  {\thmname{#1}\thmnumber{ #2}\thmnote{ (\mdseries #3)}}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{\mdseries\ (#3)}}
 \newtheoremstyle{defi}{3pt plus 1pt}{3pt plus 1pt}{\normalfont}{}{\bfseries}{.}{0.4em}%
-  {\thmname{#1}\thmnumber{ #2}\thmnote{ (\mdseries #3)}}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{\mdseries\ (#3)}}
 \theoremstyle{enonce}
 \newtheorem{theoreme}{Théorème}[section]
 \newtheorem{proposition}[theoreme]{Proposition}
@@ -54,10 +56,10 @@
 \newtheorem{remarque}[theoreme]{Remarque}
 
 % ---------- code
-\definecolor{vertTIPE}{RGB}{24,110,83}
+\definecolor{vertCode}{RGB}{24,110,83}
 \definecolor{grisCode}{RGB}{105,110,120}
 \lstdefinestyle{py}{language=Python, basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{vertTIPE}\bfseries, commentstyle=\color{grisCode}\itshape,
+  keywordstyle=\color{vertCode}\bfseries, commentstyle=\color{grisCode}\itshape,
   stringstyle=\color{grisCode}, showstringspaces=false, columns=fullflexible,
   keepspaces=true, frame=lines, framerule=0.3pt, rulecolor=\color{grisCode},
   aboveskip=3pt, belowskip=1pt, breaklines=true}
@@ -86,7 +88,6 @@ régime stationnaire, calibration et limites\par}
 {\large Matthias Nguyen\par}
 \vspace{3pt}
 {\small Lycée Sainte-Geneviève, Versailles\par}
-% {\small\ttfamily adresse électronique\par}
 \vspace{2pt}
 {\small Novembre 2026\par}
 \end{center}
@@ -96,7 +97,7 @@ régime stationnaire, calibration et limites\par}
 \begin{center}\textbf{Abstract}\end{center}
 \vspace{-5pt}
 \small\selectlanguage{english}
-We model the number of bikes at a bike-sharing station as a continuous-time birth--death chain on $\{0,\dots,C\}$, that is, an M/M/1/C queue. We give a self-contained treatment of the tools involved: existence, uniqueness and geometric convergence of the stationary law through a Doeblin contraction argument, the full spectrum of the generator with two-sided bounds on the distance to equilibrium, and closed-form hitting times. Rates are estimated by maximum likelihood from minute-by-minute records of Paris stations (May--June 2026). Likelihood-ratio tests reject constant rates within a day ($p<10^{-27}$). With rates constant on two-hour slots, out-of-sample 90\,\% prediction bands cover 88\,\% of observed minutes at a two-hour horizon. The stationary law is never observed: mixing times (5 to 48 hours) exceed the time scale on which rates change. The relevant object is the periodic regime of the inhomogeneous chain, which forgets its initial state by a factor 0.13 per day. We also show that two numerical shortcuts of a preliminary study lowered its midday forecast by 16 bikes. The same framework underlies queue-based models of limit order books and generator estimation in credit risk.
+We model the number of bikes at a bike-sharing station as a continuous-time birth--death chain on $\{0,\dots,C\}$, that is, an M/M/1/C queue. The probabilistic tools are developed from measure-theoretic foundations: geometric convergence to the stationary law through a Doeblin contraction argument, the full spectrum of the generator with two-sided bounds on the distance to equilibrium, and closed-form hitting times. Rates are estimated by maximum likelihood from minute-by-minute records of Paris stations (May--June 2026). Likelihood-ratio tests reject constant rates within a day ($p<10^{-27}$). With rates constant on two-hour slots, out-of-sample 90\,\% prediction bands cover 88\,\% of observed minutes at a two-hour horizon, and 86\,\% when rates are estimated on past days only. The stationary law is never observed: mixing times (5 to 48 hours) exceed the time scale on which rates change. The relevant object is the periodic regime of the inhomogeneous chain, which forgets its initial state by a factor 0.13 per day. Two common numerical shortcuts, counting only unit increments and freezing rates between jumps, bias a midday forecast by 17 bikes. The same framework underlies queue-based models of limit order books and generator estimation in credit risk.
 
 \smallskip
 \noindent\textit{Keywords:} continuous-time Markov chains, birth--death processes, spectral gap, maximum likelihood, backtesting, bike sharing, limit order books.
@@ -105,7 +106,7 @@ We model the number of bikes at a bike-sharing station as a continuous-time birt
 \end{center}
 \vspace{10pt}
 }]
-{\renewcommand{\thefootnote}{}\footnotetext{Ce texte reprend et prolonge la partie personnelle d'un TIPE de mathématiques préparé en classe de MP* (session 2026), désigné ci-dessous par \og le TIPE\fg{}.}}
+{\renewcommand{\thefootnote}{}\footnotetext{Cet article reprend, retravaille et prolonge la partie personnelle du TIPE de mathématiques de l'auteur (classe de MP*, session 2026).}}
 
 \section{Introduction}\label{sec:intro}
 
@@ -115,9 +116,9 @@ Le modèle le plus simple décrit le nombre de vélos $X_t$ comme une chaîne de
 
 La même structure apparaît en microstructure des marchés. La file d'ordres à un niveau de prix est un processus de naissance et de mort, alimenté par les ordres limites et vidé par les ordres au marché et les annulations \cite{CST10,CdL13,HLR15}. L'estimation d'un générateur à partir de trajectoires observées en continu est aussi celle des matrices de migration de notations en risque de crédit \cite{JLT97,LS02}. La section~\ref{sec:discussion} revient sur ces analogies.
 
-\paragraph{Contributions} (i) Un exposé autonome des outils~: convergence vers la loi stationnaire par contraction de Doeblin, spectre explicite du générateur, bornes de convergence et temps d'atteinte. (ii) Une estimation par maximum de vraisemblance avec temps d'exposition, intervalles de confiance et tests du rapport de vraisemblance. (iii) Une validation hors échantillon à 2~h et à 24~h sur des relevés minute par minute de deux stations parisiennes. (iv) Une explication quantitative de l'échec de la loi stationnaire~: les temps de mélange dépassent l'échelle de variation des taux, et l'objet pertinent est le régime périodique de la chaîne inhomogène. (v) La correction de deux biais numériques de l'étude préliminaire.
+\paragraph{Contributions} (i) Un exposé autonome des outils~: convergence vers la loi stationnaire par contraction de Doeblin, spectre explicite du générateur, bornes de convergence et temps d'atteinte. (ii) Une estimation par maximum de vraisemblance avec temps d'exposition, intervalles de confiance et tests du rapport de vraisemblance. (iii) Une validation hors échantillon à 2~h et à 24~h, croisée puis glissante, sur des relevés minute par minute de deux stations parisiennes. (iv) Une explication quantitative de l'échec de la loi stationnaire~: les temps de mélange dépassent l'échelle de variation des taux, et l'objet pertinent est le régime périodique de la chaîne inhomogène. (v) La mesure du biais de deux raccourcis numériques courants.
 
-La section~\ref{sec:outils} rassemble les outils probabilistes, la section~\ref{sec:modele} étudie le modèle à taux constants, les sections~\ref{sec:estimation} et~\ref{sec:simulation} traitent l'estimation et la simulation. La section~\ref{sec:resultats} confronte le modèle aux données et la section~\ref{sec:discussion} discute ses limites. Le code figure en annexe~\ref{sec:code}.
+La section~\ref{sec:outils} rassemble les outils probabilistes, la section~\ref{sec:modele} étudie le modèle à taux constants, les sections~\ref{sec:estimation} et~\ref{sec:simulation} traitent l'estimation et la simulation. La section~\ref{sec:resultats} confronte le modèle aux données et la section~\ref{sec:discussion} discute ses limites. Le code figure en annexe~\ref{sec:code}~; les relevés et les scripts qui produisent chaque nombre et chaque figure sont disponibles sur \href{https://github.com/matthiasngn/velib-markov}{\nolinkurl{github.com/matthiasngn/velib-markov}}.
 
 \section{Outils probabilistes}\label{sec:outils}
 
@@ -160,7 +161,7 @@ Une variable aléatoire réelle $T$ suit la loi exponentielle $\mathcal{E}(a)$, 
 
 \begin{proposition}[absence de mémoire]\label{prop:memoire}
 Soit $T$ une variable aléatoire réelle telle que $\PP(T>0)=1$. Les assertions suivantes sont équivalentes~:
-\begin{enumerate}[label=(\roman*)]
+\begin{enumerate}[label=(\roman*),widest=ii]
 \item $\PP(T>s+t)=\PP(T>s)\,\PP(T>t)$ pour tous $s,t\geq0$~;
 \item $T$ suit une loi exponentielle.
 \end{enumerate}
@@ -192,7 +193,11 @@ Soient $(\tau_k)_{k\geq1}$ des variables aléatoires indépendantes de loi $\mat
 Chaque $N_t$ est une variable aléatoire à valeurs dans $\mathbb{N}\cup\{+\infty\}$, limite croissante de variables aléatoires. Elle est finie presque sûrement~: par indépendance, $\EE[e^{-S_n}]=\big(\lambda/(1+\lambda)\big)^n$, et par convergence dominée $\EE\big[\lim_ne^{-S_n}\big]=0$, donc $S_n\to+\infty$ presque sûrement.
 
 \begin{proposition}\label{prop:poisson}
-$S_n$ a pour densité $f_n(s)=\lambda^ns^{n-1}e^{-\lambda s}\un_{\{s>0\}}/(n-1)!$, et pour tout $t>0$, $N_t$ suit la loi de Poisson de paramètre $\lambda t$.
+La variable $S_n$ a pour densité
+\[
+f_n(s)=\frac{\lambda^ns^{n-1}}{(n-1)!}\,e^{-\lambda s}\,\un_{\{s>0\}},
+\]
+et pour tout $t>0$, $N_t$ suit la loi de Poisson de paramètre $\lambda t$.
 \end{proposition}
 
 \begin{proof}
@@ -290,11 +295,11 @@ Soient $Q$ un générateur irréductible sur $E$ fini et $h>0$. Il existe une un
 \begin{proof}
 D'après le lemme~\ref{lem:positif}, $P(h)$ est à coefficients strictement positifs, donc $\delta_h>0$. L'ensemble $\mathcal{P}$ des lois sur $E$ est un fermé de $\mathbb{R}^E$, donc complet pour $\|\cdot\|_\VT$, et $\mu\mapsto\mu P(h)$ est une contraction de rapport $1-\delta_h$ sur $\mathcal{P}$ (lemme~\ref{lem:doeblin}). Le théorème du point fixe donne une unique loi $\pi$ telle que $\pi P(h)=\pi$. Pour $s\geq0$, $\pi P(s)$ est encore un point fixe, car $\pi P(s)P(h)=\pi P(h)P(s)=\pi P(s)$~; donc $\pi P(s)=\pi$ et $\pi$ est stationnaire. Une loi stationnaire est un point fixe, d'où l'unicité. Comme $\pi=\pi P(h)$ et $P(h)>0$, $\pi_j>0$ pour tout $j$. Enfin, pour $t=nh+r$ avec $0\leq r<h$,
 \[
-\|\mu P(t)-\pi\|_\VT=\|\mu P(r)P(h)^n-\pi P(h)^n\|_\VT\leq(1-\delta_h)^n.\qedhere
+\|\mu P(t)-\pi\|_\VT=\big\|\big(\mu P(r)-\pi\big)P(h)^n\big\|_\VT\leq(1-\delta_h)^n.\qedhere
 \]
 \end{proof}
 
-Le TIPE admettait ce résultat en invoquant le théorème de Perron--Frobenius. La preuve ci-dessus est autonome, mais la constante $1-\delta_h$ est en général très pessimiste~; la section~\ref{sec:spectre} donne la vitesse exacte pour notre modèle.
+Ce résultat découle aussi du théorème de Perron--Frobenius appliqué à $e^{hQ}$. L'argument de contraction donne en outre une vitesse explicite~; la constante $1-\delta_h$ est toutefois très pessimiste en général, et la section~\ref{sec:spectre} donne la vitesse exacte pour notre modèle.
 
 \begin{theoreme}[ergodique, admis {\cite[§3.8]{Nor97}}]\label{thm:ergodique}
 Sous les hypothèses du théorème~\ref{thm:stationnaire}, pour toute fonction $f:E\to\mathbb{R}$ et toute loi initiale,
@@ -363,10 +368,10 @@ Cette loi vérifie l'équilibre détaillé $\pi_n\lambda=\pi_{n+1}\mu$ pour $0\l
 
 \begin{corollaire}[indicateurs de service]\label{cor:indicateurs}
 Sous $\pi$~:
-\begin{enumerate}[label=(\roman*)]
+\begin{enumerate}[label=(\roman*),widest=iii]
 \item la station est vide une fraction $\pi_0$ du temps et pleine une fraction $\pi_C$~;
 \item les fractions de retraits et de dépôts refusés valent $\pi_0$ et $\pi_C$~;
-\item $\EE_\pi[X]=\dfrac{\rho}{1-\rho}-\dfrac{(C+1)\rho^{C+1}}{1-\rho^{C+1}}$ si $\rho\neq1$, et $C/2$ si $\rho=1$~;
+\item $\EE_\pi[X]=\dfrac{\rho}{1-\rho}-\dfrac{(C+1)\rho^{C+1}}{1-\rho^{C+1}}$ si~$\rho\neq1$, et~$C/2$ si~${\rho=1}$~;
 \item quand $C\to+\infty$, $\pi_0\to(1-\rho)^+$ et $\pi_C\to(1-1/\rho)^+$.
 \end{enumerate}
 \end{corollaire}
@@ -467,7 +472,7 @@ Si $\rho=1$, $\PP_n(T_C<T_0)=n/C$ et $\EE_n[T_0]=n(2C-n+1)/(2\mu)$.
 La fonction $h(n)=\PP_n(T_C<T_0)$ vérifie $h(0)=0$, $h(C)=1$ et, par le même argument de premier saut, $(Qh)(n)=0$ pour $0<n<C$, soit $\lambda\big(h(n+1)-h(n)\big)=\mu\big(h(n)-h(n-1)\big)$~: les accroissements de $h$ forment une suite géométrique de raison $1/\rho$. Pour le temps de vidage, $\tau_n=\EE_n[T_{n-1}]$ vérifie $\tau_C=1/\mu$ et, en conditionnant par le premier saut, $\tau_n=1/\mu+\rho\,\tau_{n+1}$. Donc $\tau_n=\frac1\mu\sum_{j=0}^{C-n}\rho^j$ et $\EE_n[T_0]=\sum_{m=1}^n\tau_m$.
 \end{proof}
 
-Ces quantités ont une lecture opérationnelle. Avec les taux de la pointe du matin à Gare de Lyon ($\hat\lambda=10{,}05\hr$, $\hat\mu=0{,}50\hr$, section~\ref{sec:saison}), une station à 10 vélos sature en moyenne en 3{,}7~h. Avec ceux du créneau 8~h--10~h, presque équilibré ($\hat\rho=0{,}99$), une station à 30 vélos atteint $0$ ou $C$ en 37~h en moyenne (proposition~\ref{prop:atteinte}, résolue numériquement), et sature avant de se vider avec probabilité 0{,}63. Le bruit poissonnien seul ne fait pas basculer une station en quelques heures~: ce sont les déséquilibres $\lambda\neq\mu$ qui produisent les cycles de remplissage.
+Avec les taux de la pointe du matin à Gare de Lyon ($\hat\lambda=10{,}05\hr$, $\hat\mu=0{,}50\hr$, section~\ref{sec:saison}), une station qui contient 10 vélos sature en moyenne en 3{,}7~h. Avec ceux du créneau 8~h--10~h, presque équilibré ($\hat\rho=0{,}99$), une station à 30 vélos atteint $0$ ou $C$ en 37~h en moyenne (proposition~\ref{prop:atteinte}, résolue numériquement) et sature avant de se vider avec probabilité 0{,}63. À taux équilibrés, la station met donc plus d'une journée à atteindre un bord~; les remplissages observés en quelques heures traduisent un déséquilibre $\lambda\neq\mu$.
 
 \section{Estimation statistique}\label{sec:estimation}
 
@@ -501,7 +506,7 @@ suit asymptotiquement la loi $\chi^2(K-1)$ sous $H_0$ (théorème de Wilks). En 
 
 \subsection{Observation à la minute}\label{sec:minute}
 
-Les données sont des relevés à la minute et non des trajectoires continues. On compte comme dépôts la partie positive de chaque variation $\Delta$ entre deux relevés, comme retraits sa partie négative, et on mesure les expositions en minutes où un dépôt (au moins une borne libre) ou un retrait (au moins un vélo) est possible. Trois remarques s'imposent.
+Les données sont des relevés à la minute et non des trajectoires continues. On compte comme dépôts la partie positive de chaque variation $\Delta$ entre deux relevés, comme retraits sa partie négative, et on mesure les expositions en minutes où un dépôt (au moins une borne libre) ou un retrait (au moins un vélo) est possible.
 
 \paragraph{Compensation} Un dépôt et un retrait dans la même minute s'annulent. Si $A$ et $B$ sont les nombres de dépôts et de retraits d'une minute, de lois de Poisson de paramètres $a=\lambda/60$ et $b=\mu/60$, les taux étant exprimés en $\mathrm{h}^{-1}$, on observe $(A-B)^+$ et $(A-B)^-$, d'espérances $a-\EE[\min(A,B)]$ et $b-\EE[\min(A,B)]$, avec $\EE[\min(A,B)]\approx ab$. Le biais relatif de $\hat\lambda$ vaut environ $-\mu/60$, soit $-7$~\% pour $\mu=4\hr$, mais la dérive $\lambda-\mu$ est estimée sans biais. Sur la semaine à Gare de Lyon, les taux estimés prévoient 34 paires masquées~; compter séparément vélos mécaniques et électriques en révèle 23, ce qui est une borne inférieure.
 
@@ -515,27 +520,27 @@ Les données sont des relevés à la minute et non des trajectoires continues. O
 
 \paragraph{Algorithme de Gillespie} Le lemme~\ref{lem:horloges} fournit un algorithme exact \cite{Gil77}~: dans l'état $n$, on tire un délai de loi $\mathcal{E}(q_n)$, puis un dépôt avec probabilité $\lambda\un_{n<C}/q_n$ et un retrait sinon (fonction \texttt{gillespie}, annexe~\ref{sec:code}).
 
-\paragraph{Taux constants par créneaux} Par absence de mémoire, on simule chaque créneau comme une chaîne homogène issue de l'état atteint à la fin du précédent. L'horloge qui dépasse la fin du créneau est abandonnée (fonction \texttt{gillespie\_creneaux}). L'algorithme est exact.
+\paragraph{Taux constants par créneaux} Par absence de mémoire, on simule chaque créneau comme une chaîne homogène issue de l'état atteint à la fin du précédent, en abandonnant l'horloge qui dépasse la fin du créneau (fonction \texttt{gillespie\_slots}). L'algorithme est exact.
 
-\paragraph{Calcul exact} La loi de $X_t$ s'obtient sans simulation~: sur le créneau $k$, $p(t+1\,\mathrm{min})=p(t)\,e^{Q_k/60}$ (proposition~\ref{prop:semigroupe}), soit une exponentielle de matrice $(C+1)\times(C+1)$ par créneau (fonction \texttt{lois\_par\_minute}). On en déduit l'espérance et la bande de prédiction à 90~\%, formée des quantiles à 5~\% et 95~\%. La simulation reste utile pour les fonctionnelles de trajectoire, comme le temps passé à saturation dans la journée. Sur 4\,000 trajectoires d'une journée, l'écart maximal entre la moyenne empirique et l'espérance exacte est de 0{,}18~vélo, pour une erreur type d'au plus 0{,}12~vélo.
+\paragraph{Calcul exact} La loi de $X_t$ s'obtient sans simulation~: sur le créneau $k$, $p(t+1\,\mathrm{min})=p(t)\,e^{Q_k/60}$ (proposition~\ref{prop:semigroupe}). La matrice $e^{Q_k/60}$ est calculée par la formule d'uniformisation~\eqref{eq:unif} tronquée à 40 termes (fonction \texttt{laws})~; elle diffère d'une exponentielle de matrice de référence de moins de $10^{-13}$. On en déduit l'espérance et la bande de prédiction à 90~\%, formée des quantiles à 5~\% et 95~\%. La simulation reste utile pour les fonctionnelles de trajectoire, comme le temps passé à saturation dans la journée. Sur 4\,000 trajectoires d'une journée, l'écart maximal entre la moyenne empirique et l'espérance exacte vaut 0{,}17~vélo, pour une erreur type d'au plus 0{,}13~vélo.
 
-\subsection{Deux biais numériques de l'étude préliminaire}\label{sec:biais}
+\subsection{Deux raccourcis numériques}\label{sec:biais}
 
-Le TIPE comptait seulement les variations unitaires ($|\Delta|=1$), ce qui écartait 18~\% des dépôts et 17~\% des retraits. Il simulait de plus la chaîne inhomogène en gelant les taux au dernier saut~: le délai jusqu'au saut suivant était tiré avec les taux du créneau courant, même s'il débordait sur les suivants. La nuit, les taux sont presque nuls~; un délai tiré vers 2~h pouvait dépasser la pointe de 7~h, alors manquée. Un plancher de $0{,}3\hr$ évitait qu'une simulation se bloque quand les deux taux étaient nuls.
+Deux raccourcis courants biaisent la prévision. Le premier ne compte que les variations unitaires ($|\Delta|=1$)~; il écarte ici 18~\% des dépôts et 17~\% des retraits. Le second simule la chaîne inhomogène en gelant les taux au dernier saut~: le délai jusqu'au saut suivant est tiré avec les taux du créneau courant, même s'il déborde sur les créneaux suivants. La nuit, les taux sont presque nuls, si bien qu'un délai tiré vers 2~h peut enjamber la pointe de 7~h. Il faut en outre un plancher artificiel sur les taux, ici $0{,}3\hr$, pour qu'une simulation ne s'arrête pas quand les deux taux s'annulent.
 
-Le tableau~\ref{tab:variantes} sépare les deux effets sur la journée du mardi 2 juin, avec des taux estimés sur cette même journée. Chacun des deux raccourcis abaisse la prévision de midi de 9 à 10 vélos~; ensemble, de 16. C'est l'\og écart de niveau\fg{} que le TIPE attribuait à la régulation et au couplage entre stations. Corrigé, le modèle à créneaux suit la trajectoire du mardi à 1{,}8~vélo près en moyenne. Ce résultat est obtenu en échantillon~; la section~\ref{sec:prevision} traite la prévision hors échantillon.
+Le tableau~\ref{tab:variantes} isole les deux effets sur la journée du mardi 2 juin, avec des taux estimés sur cette même journée. Chacun des deux raccourcis abaisse la prévision de midi de 9 à 10 vélos, et les deux ensemble de 17, alors que la prévision exacte s'écarte de moins d'un vélo de la valeur observée. Un tel écart de niveau pourrait être attribué à tort à la régulation ou au couplage entre stations. Sans ces raccourcis, le modèle à créneaux suit la trajectoire du mardi à 1{,}8~vélo près en moyenne. Ce résultat est obtenu en échantillon~; la section~\ref{sec:prevision} traite la prévision hors échantillon.
 
 \begin{table}[t]
 \centering\small
-\caption{Effet de l'estimateur et du schéma de simulation, mardi 2 juin, taux estimés sur la journée. EAM~: écart absolu moyen entre l'espérance simulée et la trajectoire sur 24~h. Valeur observée à midi~: 30 vélos.}\label{tab:variantes}
+\caption{Effet de l'estimateur et du schéma de simulation, mardi 2 juin, taux estimés sur la journée. EAM~: écart absolu moyen entre l'espérance et la trajectoire sur 24~h. Valeur observée à midi~: 30 vélos.}\label{tab:variantes}
 \begin{tabular}{@{}llcc@{}}
 \toprule
 Estimateur & Simulation & EAM & $\hat X_{12\,\mathrm{h}}$\\
 \midrule
 toutes variations & exacte & 1{,}8 & 29{,}5\\
-toutes variations & taux gelés & 6{,}2 & 20{,}5\\
+toutes variations & taux gelés & 6{,}1 & 20{,}5\\
 variations unitaires & exacte & 5{,}5 & 20{,}0\\
-variations unitaires & taux gelés & 8{,}8 & 13{,}3\\
+variations unitaires & taux gelés & 9{,}1 & 12{,}9\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -544,7 +549,7 @@ variations unitaires & taux gelés & 8{,}8 & 13{,}3\\
 
 \subsection{Données}
 
-Les relevés donnent, minute par minute, le nombre de vélos mécaniques, de vélos électriques et de bornes libres de chaque station. Ils proviennent des données temps réel de Vélib' Métropole, consultées sur le site \texttt{velib.nocle.fr}. Le tableau~\ref{tab:donnees} résume les séries~: quatre jours ouvrés consécutifs à Gare de Lyon ($C=45$) et deux à Nation ($C=36$), représentés sur la figure~\ref{fig:donnees}, puis une journée de week-end, du samedi 23 mai 21~h au dimanche 24 mai 21~h, pour quatre stations. Les minutes manquantes, environ une par heure, sont complétées par la dernière valeur connue~; les doublons et deux erreurs de saisie de la capacité sont écartés. L'état $X_t$ est la somme des vélos mécaniques et électriques. Une ou deux bornes sont souvent hors service, si bien que $C-X_t$ dépasse le nombre de bornes libres.
+Les relevés donnent, minute par minute, le nombre de vélos mécaniques, de vélos électriques et de bornes libres de chaque station. Ils proviennent des données temps réel de Vélib' Métropole, consultées sur le site \texttt{velib.nocle.fr}. Le tableau~\ref{tab:donnees} résume les séries~: quatre jours ouvrés consécutifs à Gare de Lyon ($C=45$) et deux à Nation ($C=36$), représentés sur la figure~\ref{fig:donnees}, puis une journée de week-end, du samedi 23 mai 21~h au dimanche 24 mai 21~h, pour quatre stations. Les minutes manquantes, environ une par heure, sont complétées par la dernière valeur connue~; les doublons sont retirés, et le champ de capacité, erroné sur deux relevés, est ignoré. L'état $X_t$ est la somme des vélos mécaniques et électriques. Une ou deux bornes sont souvent hors service, si bien que $C-X_t$ dépasse le nombre de bornes libres.
 
 \begin{figure*}[t]
 \centering
@@ -574,9 +579,9 @@ Station & $C$ & heures & $\Nu$ & $\Nd$ & pleine & vide\\
 
 \subsection{Le régime stationnaire n'est pas observé}\label{sec:nonstationnaire}
 
-Le TIPE ajustait le modèle à taux constants sur la journée du mardi, de 9~h à 19~h. On obtient $\hat\lambda=3{,}50$ $[2{,}51\,;\,4{,}87]$ et $\hat\mu=4{,}80$ $[3{,}62\,;\,6{,}37]\hr$, soit $\hat\rho=0{,}73$ $[0{,}47\,;\,1{,}13]$ (tableau~\ref{tab:fenetres}). La loi stationnaire place alors la station près de $0$~: $\EE_\pi[X]=2{,}7$, alors que la station contient en moyenne 30{,}6~vélos sur la fenêtre. La distance en variation totale entre $\pi$ et l'occupation observée vaut 0{,}999 (fig.~\ref{fig:stationnaire}a). Le TIPE concluait à l'échec du modèle.
+Ajustons d'abord le modèle à taux constants sur la journée du mardi, de 9~h à 19~h. On obtient $\hat\lambda=3{,}50$ $[2{,}51\,;\,4{,}87]$ et $\hat\mu=4{,}80$ $[3{,}62\,;\,6{,}37]\hr$, soit $\hat\rho=0{,}73$ $[0{,}47\,;\,1{,}13]$ (tableau~\ref{tab:fenetres}). La loi stationnaire place alors la station près de $0$~: $\EE_\pi[X]=2{,}7$, alors que la station contient en moyenne 30{,}6~vélos sur la fenêtre. La distance en variation totale entre $\pi$ et l'occupation observée vaut 0{,}999 (fig.~\ref{fig:stationnaire}a).
 
-C'est l'approximation stationnaire qui échoue, pas le modèle. La loi de $X_t$ issue de l'état observé à 9~h ($X=34$), calculée avec les mêmes taux, contient la trajectoire dans sa bande à 90~\% pendant 100~\% des minutes (fig.~\ref{fig:stationnaire}b). Le temps de relaxation vaut 8{,}2~h et le temps de mélange 33{,}3~h~: sur une fenêtre de 10~h, la chaîne n'a pas le temps d'oublier son état initial. À Nation, sur la même fenêtre, $\trel=29{,}5$~h et $\tmel=66{,}0$~h.
+Cet écart ne réfute pas le modèle à taux constants. La loi de $X_t$ issue de l'état observé à 9~h ($X=34$), calculée avec les mêmes taux, contient la trajectoire dans sa bande à 90~\% pendant 100~\% des minutes (fig.~\ref{fig:stationnaire}b). L'approximation stationnaire est en cause~: le temps de relaxation vaut 8{,}2~h et le temps de mélange 33{,}3~h, pour une fenêtre de 10~h. À Nation, sur la même fenêtre, $\trel=29{,}5$~h et $\tmel=66{,}0$~h.
 
 \begin{figure}[t]
 \centering
@@ -608,7 +613,7 @@ Fenêtre & $\Nu$ & $\Nd$ & $\hat\lambda$ & $\hat\mu$ & $\hat\rho$ \ [IC 95~\%]\\
 
 \subsection{Saisonnalité intrajournalière}\label{sec:saison}
 
-On découpe la journée en douze créneaux de 2~h et on estime $(\lambda_k,\mu_k)$ en regroupant les quatre jours ouvrés (fig.~\ref{fig:forcage}, tableau~\ref{tab:creneaux}). La pointe du matin, de 6~h à 8~h, compte 66 dépôts pour 4 retraits~: $\hat\rho\approx20$. La station reçoit alors les vélos des usagers qui rejoignent la gare ou les bureaux du quartier. Le dimanche 24 mai, cette pointe disparaît ($\hat\lambda=2{,}0\hr$ de 6~h à 8~h) et les dépôts culminent de 10~h à 12~h ($\hat\lambda=14{,}4\hr$).
+On découpe la journée en douze créneaux de 2~h et on estime $(\lambda_k,\mu_k)$ en regroupant les quatre jours ouvrés (fig.~\ref{fig:forcage}, tableau~\ref{tab:creneaux}). La pointe du matin, de 6~h à 8~h, compte 66 dépôts pour 4 retraits~: $\hat\rho\approx20$. Il s'agit vraisemblablement d'usagers qui rejoignent la gare ou les bureaux du quartier. Le dimanche 24 mai, cette pointe disparaît ($\hat\lambda=2{,}0\hr$ de 6~h à 8~h) et les dépôts culminent de 10~h à 12~h ($\hat\lambda=14{,}4\hr$).
 
 Les tests du rapport de vraisemblance (section~\ref{sec:rv}) donnent~:
 \begin{itemize}
@@ -618,7 +623,7 @@ Les tests du rapport de vraisemblance (section~\ref{sec:rv}) donnent~:
 \end{itemize}
 Les taux varient au cours de la journée, et le profil lui-même varie d'un jour à l'autre. Le second point annonce des bandes de prédiction trop étroites hors échantillon~: des taux moyens ne captent pas la variabilité entre jours.
 
-Tous les temps de mélange du tableau~\ref{tab:creneaux} dépassent 5{,}1~h, soit plus du double de la durée d'un créneau~; de 8~h à 22~h, ils sont compris entre 27{,}9 et 48{,}2~h. La loi stationnaire d'un créneau n'est donc jamais atteinte. Seule la loi transitoire, propagée de créneau en créneau, a un sens. La figure~\ref{fig:melange} illustre les deux régimes de la remarque~\ref{rem:melange}. De 8~h à 10~h ($\hat\rho\approx1$), la convergence est lente et diffusive. De 6~h à 8~h ($\hat\rho\approx20$), $1/\gamma$ ne vaut que 10~min, mais la chaîne issue de $0$ reste à distance $1$ de $\pi$ pendant plusieurs heures, le temps de traverser la station.
+Tous les temps de mélange du tableau~\ref{tab:creneaux} dépassent 5{,}1~h, soit plus du double de la durée d'un créneau~; de 8~h à 22~h, ils sont compris entre 27{,}9 et 48{,}2~h. La loi stationnaire d'un créneau n'est donc jamais atteinte, et il faut propager la loi transitoire de créneau en créneau. La figure~\ref{fig:melange} illustre les deux régimes de la remarque~\ref{rem:melange}. De 8~h à 10~h ($\hat\rho\approx1$), la convergence est lente et diffusive. De 6~h à 8~h ($\hat\rho\approx20$), $1/\gamma$ ne vaut que 10~min, mais la chaîne issue de $0$ reste à distance $1$ de $\pi$ pendant plusieurs heures, le temps de traverser la station.
 
 \begin{figure}[t]
 \centering
@@ -670,6 +675,8 @@ Créneau & $\hat\lambda_k$ & $\hat\mu_k$ & $\hat\rho_k$ & $\trel$ & $\tmel$\\
 
 \paragraph{Horizon 24~h} Le tableau~\ref{tab:jour} compare trois modèles partant de l'état observé à minuit~: taux constants et taux par créneaux, estimés hors échantillon, puis taux par créneaux estimés sur le jour même, en échantillon, qui donnent une borne inférieure de l'erreur. À Gare de Lyon, les créneaux réduisent l'EAM moyen de 8{,}5 à 5{,}5~vélos et portent la couverture de 73 à 86~\%. L'écart restant avec le modèle en échantillon (2{,}1~vélos) mesure la variabilité d'un jour à l'autre. Le mardi et le mercredi, qui démarrent presque vides, sont les plus mal prévus (fig.~\ref{fig:jour}).
 
+\paragraph{Validation glissante} La validation croisée estime les taux d'un jour à partir de jours qui le suivent, ce qu'une prévision réelle ne peut pas faire. On reprend donc les deux horizons en n'utilisant que les jours antérieurs~: le mercredi est prévu avec les taux du mardi, le jeudi avec ceux du mardi et du mercredi, le vendredi avec ceux des trois jours précédents. À 2~h, la bande couvre 85{,}8~\% des minutes de ces 35 créneaux, contre 88{,}3~\% en validation croisée sur les mêmes créneaux. La valeur de fin de créneau sort de la bande 6 fois, contre 3{,}5 attendues ($p=0{,}16$), et l'erreur quadratique moyenne vaut 4{,}3~vélos, contre 5{,}8 pour la prévision naïve. À 24~h, l'EAM moyen passe de 4{,}9 à 5{,}1~vélos et la couverture de 87 à 77~\%. L'essentiel de l'écart vient du mercredi, prévu avec un seul jour d'historique~: sa bande ne couvre que 45~\% des minutes. Avec si peu de jours, les taux estimés sont bruités et les bandes trop étroites.
+
 \begin{table}[t]
 \centering\small
 \caption{Prévision à 24~h depuis l'état $X_0$ observé à minuit~: EAM en vélos et, entre parenthèses, couverture de la bande à 90~\% en pourcentage.}\label{tab:jour}
@@ -700,9 +707,9 @@ Jour & $X_0$ & constants & créneaux & jour même\\
 
 \subsection{Régime périodique}\label{sec:regime}
 
-En répétant chaque jour le profil moyen des taux, on se place dans le cadre de la proposition~\ref{prop:periodique}. La matrice $M$, produit des douze exponentielles, vérifie $|\lambda_2(M)|=0{,}13$ et $\delta(M)=0{,}65$~: l'écart à la loi invariante est divisé par environ 8 chaque jour. La loi invariante $\nu$ à minuit a pour moyenne 34{,}1~vélos et pour bande à 90~\% $[20\,;\,44]$~; sous $\nu$, $\PP(X\leq10)=0{,}007$. Le vélo unique du mardi 0~h et les 10 vélos du mercredi 0~h sont donc atypiques. Ils signalent une intervention extérieure, typiquement un camion de régulation, que le modèle ne contient pas.
+En répétant chaque jour le profil moyen des taux, on se place dans le cadre de la proposition~\ref{prop:periodique}. La matrice $M$, produit des douze exponentielles, vérifie $|\lambda_2(M)|=0{,}13$ et $\delta(M)=0{,}65$~: l'écart à la loi invariante est divisé par environ 8 chaque jour. La loi invariante $\nu$ à minuit a pour moyenne 34{,}1~vélos et pour bande à 90~\% $[20\,;\,44]$~; sous $\nu$, $\PP(X\leq10)=0{,}007$. Le vélo unique du mardi 0~h et les 10 vélos du mercredi 0~h sont donc atypiques. Ils suggèrent une intervention extérieure, par exemple un camion de régulation, que le modèle ne contient pas.
 
-La figure~\ref{fig:periodique} prolonge la prévision du mardi 0~h sur quatre jours. La distance en variation totale à $\nu$ passe de 0{,}34 à 24~h à 0{,}050 à 48~h, puis 0{,}007 à 72~h. La trajectoire reste dans la bande 98{,}8~\% du temps. La \og dérive\fg{} d'un jour à l'autre relevée dans le TIPE (le forçage se répète, pas la réponse) est ce régime transitoire~: la réponse se répète une fois l'état initial oublié, soit après deux jours environ.
+La figure~\ref{fig:periodique} prolonge la prévision du mardi 0~h sur quatre jours. La distance en variation totale à $\nu$ passe de 0{,}34 à 24~h à 0{,}050 à 48~h, puis 0{,}007 à 72~h. La trajectoire reste dans la bande 98{,}8~\% du temps. Le profil des taux se répète chaque jour, mais pas la trajectoire~: presque vide le mardi à minuit, la station sature chaque jour à partir du mercredi. Cette dérive est le régime transitoire de la proposition~\ref{prop:periodique}~; la loi de $X_t$ ne devient périodique qu'une fois l'état initial oublié, soit après deux jours environ.
 
 \begin{figure*}[t]
 \centering
@@ -710,11 +717,11 @@ La figure~\ref{fig:periodique} prolonge la prévision du mardi 0~h sur quatre jo
 \caption{Prévision sur quatre jours depuis le mardi 0~h ($X_0=1$), avec le profil moyen des taux répété chaque jour. Tirets~: espérance dans le régime périodique.}\label{fig:periodique}
 \end{figure*}
 
-\paragraph{Qualité de service} Dans le régime périodique, la station est pleine 13{,}9~\% du temps et refuse 19{,}9~\% des dépôts, fraction pondérée par l'intensité des dépôts (propriété PASTA)~; elle n'est presque jamais vide (0{,}03~\% du temps). Sur 4\,000 journées simulées à partir de $\nu$, la station sature au moins une fois dans 96{,}7~\% des cas~; le temps quotidien passé à saturation a pour médiane 194~min et pour intervalle à 90~\% $[22\,;\,392]$~min. Les valeurs observées du mardi au vendredi sont 0, 177, 222 et 93~min~; seule la première, après un départ presque vide, sort de l'intervalle.
+\paragraph{Qualité de service} Dans le régime périodique, la station est pleine 13{,}9~\% du temps et refuse 19{,}9~\% des dépôts, fraction pondérée par l'intensité des dépôts (propriété PASTA)~; elle n'est presque jamais vide (0{,}03~\% du temps). Sur 4\,000 journées simulées à partir de $\nu$, la station sature au moins une fois dans 96{,}9~\% des cas~; le temps quotidien passé à saturation a pour médiane 194~min et pour intervalle à 90~\% $[26\,;\,394]$~min. Les valeurs observées du mardi au vendredi sont 0, 177, 222 et 93~min~; seule la première, après un départ presque vide, sort de l'intervalle.
 
 \subsection{Écarts à l'hypothèse poissonnienne}\label{sec:poisson}
 
-\paragraph{Arrivées groupées} Sous (H1), avec les taux du créneau, la variation nette d'une minute suit une loi de Skellam, différence de deux lois de Poisson indépendantes. Le tableau~\ref{tab:lots} compare le nombre de minutes où la station gagne, ou perd, au moins deux vélos au nombre attendu. Sur l'ensemble des séries, on observe 128 telles minutes pour 68{,}2 attendues, soit un facteur 1{,}9 ($p=7\cdot10^{-11}$ sous l'approximation de Poisson). Une partie des usagers arrive en groupe, par exemple à la descente d'un train à Gare de Lyon. Un processus de Poisson composé ou un processus de Hawkes \cite{BMM15} rendrait compte de cette surdispersion.
+\paragraph{Arrivées groupées} Sous (H1), avec les taux du créneau, la variation nette d'une minute suit une loi de Skellam, différence de deux lois de Poisson indépendantes. Le tableau~\ref{tab:lots} compare le nombre de minutes où la station gagne, ou perd, au moins deux vélos au nombre attendu. Sur l'ensemble des séries, on observe 128 telles minutes pour 68{,}2 attendues, soit un facteur 1{,}9 ($p=7\cdot10^{-11}$ sous l'approximation de Poisson). Cet excès suggère qu'une partie des usagers arrive en groupe, par exemple à la descente d'un train à Gare de Lyon~; un processus de Poisson composé ou un processus de Hawkes \cite{BMM15} rendrait compte de cette surdispersion.
 
 \begin{table}[t]
 \centering\small
@@ -740,7 +747,7 @@ Total & 77 & 41{,}0 & 51 & 27{,}2\\
 \end{tabular}
 \end{table}
 
-\paragraph{Régulation} Certaines variations sont incompatibles avec le modèle. À Nation, le mercredi 3 juin entre 21~h~36 et 21~h~46, la station passe de 4 à 17~vélos. Avec le taux de dépôt de la veille sur le même créneau ($2{,}0\hr$), la probabilité d'au moins 13 dépôts en 10~min est de l'ordre de $7\cdot10^{-17}$. À Gare de Lyon, le dimanche 24 mai à 20~h~54, la station perd 5~vélos en une minute ($p\approx9\cdot10^{-7}$ avec le taux de retrait du créneau précédent). Ce sont des camions de l'opérateur. La régulation est un contrôle exogène~: le modèle complet est une chaîne contrôlée, avec des sauts imposés à des instants choisis par l'opérateur.
+\paragraph{Régulation} Certaines variations sont incompatibles avec le modèle. À Nation, le mercredi 3 juin entre 21~h~36 et 21~h~46, la station passe de 4 à 17~vélos. Avec le taux de dépôt de la veille sur le même créneau ($2{,}0\hr$), la probabilité d'au moins 13 dépôts en 10~min est de l'ordre de $7\cdot10^{-17}$. À Gare de Lyon, le dimanche 24 mai à 20~h~54, la station perd 5~vélos en une minute ($p\approx9\cdot10^{-7}$ avec le taux de retrait du créneau précédent). Ces sauts correspondent vraisemblablement à des camions de régulation. La régulation est un contrôle exogène~: un modèle complet serait une chaîne contrôlée, avec des sauts imposés à des instants choisis par l'opérateur.
 
 \section{Discussion~: lecture en finance quantitative}\label{sec:discussion}
 
@@ -750,164 +757,167 @@ Total & 77 & 41{,}0 & 51 & 27{,}2\\
 
 \paragraph{Saisonnalité et agrégats} L'intensité des transactions suit un profil intrajournalier marqué, que l'on traite comme ici par une intensité déterministe par morceaux avant de modéliser le résidu. Les arrivées groupées (section~\ref{sec:poisson}) et la variabilité entre jours (section~\ref{sec:saison}) ont pour analogues les agrégats d'ordres que décrivent les processus de Hawkes \cite{BMM15}.
 
-\paragraph{Validation} Le protocole de la section~\ref{sec:prevision} est celui d'un backtest~: paramètres estimés sur une période, prévision évaluée sur une autre, couverture comparée au niveau nominal comme pour une VaR \cite{Kup95}. Les minutes successives étant très corrélées, le test porte sur les valeurs de fin de créneau.
+\paragraph{Validation} Le protocole de la section~\ref{sec:prevision} est celui d'un backtest~: paramètres estimés sur une période, prévision évaluée sur une autre, couverture comparée au niveau nominal comme pour une VaR \cite{Kup95}. Seule la version glissante exclut tout biais d'anticipation, et elle dégrade la couverture à 24~h~; un backtest de risque ne doit de même utiliser que l'information disponible à la date de la prévision. Les minutes successives étant très corrélées, le test porte sur les valeurs de fin de créneau.
 
 \paragraph{Limites} Les données couvrent six jours~; les taux d'un créneau reposent sur quatre jours au plus, d'où des intervalles larges (fig.~\ref{fig:forcage}). Chaque station est traitée isolément, alors que les dépôts d'une station sont les retraits d'une autre. Les camions de régulation ne sont pas modélisés.
 
 \section{Conclusion}
 
-Une station Vélib' se décrit bien par une chaîne de naissance et de mort à taux constants par créneaux, à condition de calculer la loi transitoire et non la loi stationnaire. Les temps de mélange, de 5 à 48~h, dépassent la durée pendant laquelle les taux restent constants~: la loi stationnaire d'un créneau n'est jamais observée. L'objet pertinent est le régime périodique, atteint en deux jours environ. Hors échantillon, le modèle prévoit l'occupation à 2~h avec une couverture proche du niveau visé~; à 24~h, la variabilité entre jours domine. Les écarts restants, arrivées groupées et camions de régulation, indiquent les extensions naturelles~: processus de Poisson composé ou de Hawkes, intensités dépendant de l'état, contrôle optimal de la régulation.
+Une chaîne de naissance et de mort à taux constants par créneaux de 2~h décrit bien l'occupation d'une station Vélib', pourvu que l'on calcule sa loi transitoire. Les temps de mélange, de 5 à 48~h, dépassent la durée pendant laquelle les taux restent constants, de sorte que la loi stationnaire d'un créneau n'est jamais observée. L'objet pertinent est le régime périodique, atteint en deux jours environ. Hors échantillon, la couverture des bandes à 2~h reste proche du niveau visé (88~\%, et 86~\% en validation glissante)~; à 24~h, la variabilité entre jours domine, et quelques jours d'historique ne suffisent pas à la mesurer. Les écarts restants, arrivées groupées et camions de régulation, indiquent les extensions naturelles~: processus de Poisson composé ou de Hawkes, intensités dépendant de l'état, contrôle optimal de la régulation.
 
 \appendix
 \section{Code}\label{sec:code}
 
-Le module \texttt{velib.py} contient les fonctions de simulation, d'estimation et de calcul exact. Les scripts fournis avec l'article (lecture des relevés, calculs, figures) s'appuient sur ce module, sur \texttt{numpy}, \texttt{scipy} et \texttt{matplotlib}.
+Le module \texttt{velib.py} contient les fonctions de simulation, d'estimation et de calcul exact, écrites avec les seuls modules \texttt{random} et \texttt{numpy}~; la fonction \texttt{laws} calcule $e^{Q/60}$ par uniformisation (lemme~\ref{lem:unif}). Les autres scripts du dépôt (lecture des relevés, calculs, figures) s'appuient sur ce module, sur \texttt{scipy} et sur \texttt{matplotlib}.
 
+\newpage
 \begin{lstlisting}[style=py]
+import random as rd
 import numpy as np
-from scipy.linalg import expm
 
-
-# ---------- 1. Simulation ----------
-
-def gillespie(C, lam, mu, duree, n0, rng):
-    """Trajectoire a taux constants sur [0, duree]."""
-    t = 0.0
+def gillespie(cap, lam, mu, length, n0):
+    t = 0
     n = n0
-    temps = [0.0]
-    etats = [n0]
-    while True:
-        depot = lam if n < C else 0.0
-        prise = mu if n > 0 else 0.0
-        total = depot + prise
-        if total == 0:
-            break
-        # delai avant le prochain evenement
-        t = t + rng.exponential(1 / total)
-        if t >= duree:
-            break
-        # nature de l'evenement
-        if rng.random() < depot / total:
-            n = n + 1
-        else:
-            n = n - 1
-        temps.append(t)
-        etats.append(n)
-    return np.array(temps), np.array(etats)
-
-
-def gillespie_creneaux(C, lam_tab, mu_tab, hc, n0, rng):
-    """Taux constants sur des creneaux de duree hc."""
-    temps = [0.0]
-    etats = [n0]
-    n = n0
-    for k in range(len(lam_tab)):
-        # simulation homogene sur le creneau k,
-        # depuis l'etat atteint a la fin du precedent
-        T, E = gillespie(C, lam_tab[k], mu_tab[k],
-                         hc, n, rng)
-        for j in range(1, len(T)):
-            temps.append(k * hc + T[j])
-            etats.append(E[j])
-        n = E[-1]
-    return np.array(temps), np.array(etats)
-
-
-def echantillonner(temps, etats, grille):
-    """Trajectoire lue aux instants de la grille."""
-    valeurs = np.zeros(len(grille), dtype=int)
-    j = 0
-    for i in range(len(grille)):
-        while (j + 1 < len(temps)
-               and temps[j + 1] <= grille[i]):
-            j = j + 1
-        valeurs[i] = etats[j]
-    return valeurs
-
-
-# ---------- 2. Estimation ----------
-
-def estimer_taux(velos, libres, pas=1 / 60):
-    """Comptages et expositions (pas en heures)."""
-    depots = 0
-    prises = 0
-    t_depot = 0.0   # temps ou un depot est possible
-    t_prise = 0.0   # temps ou une prise est possible
-    for i in range(len(velos) - 1):
-        d = velos[i + 1] - velos[i]
-        if d > 0:
-            depots = depots + d
-        if d < 0:
-            prises = prises - d
-        if libres[i] > 0:
-            t_depot = t_depot + pas
-        if velos[i] > 0:
-            t_prise = t_prise + pas
-    return depots, t_depot, prises, t_prise
-
-
-def intervalle(nb, expo, z=1.96):
-    """Taux estime et intervalle de confiance a 95 %."""
-    taux = nb / expo
-    marge = np.exp(z / np.sqrt(nb))
-    return taux, taux / marge, taux * marge
-
-
-# ---------- 3. Modele theorique ----------
-
-def loi_stationnaire(C, lam, mu):
-    rho = lam / mu
-    poids = np.array([rho**n for n in range(C + 1)])
-    return poids / poids.sum()
-
-
-def generateur(C, lam, mu):
-    Q = np.zeros((C + 1, C + 1))
-    for n in range(C + 1):
-        if n < C:
-            Q[n, n + 1] = lam
+    times = [0]
+    states = [n0]
+    stop = False
+    while stop == False:
+        a = 0
+        if n < cap:
+            a = lam
+        b = 0
         if n > 0:
-            Q[n, n - 1] = mu
-        Q[n, n] = -Q[n].sum()
-    return Q
+            b = mu
+        if a + b == 0:
+            stop = True
+        else:
+            t = t + rd.expovariate(a + b)
+            if t >= length:
+                stop = True
+            else:
+                # a bike comes back with probability a / (a + b)
+                if rd.random() < a / (a + b):
+                    n = n + 1
+                else:
+                    n = n - 1
+                times.append(t)
+                states.append(n)
+    return times, states
 
+def gillespie_slots(cap, lams, mus, h, n0):
+    times = [0]
+    states = [n0]
+    n = n0
+    for k in range(len(lams)):
+        # slot k starts from the state reached at the end of slot k - 1
+        t, s = gillespie(cap, lams[k], mus[k], h, n)
+        for j in range(1, len(t)):
+            times.append(k * h + t[j])
+            states.append(s[j])
+        n = s[len(s) - 1]
+    return times, states
 
-def trou_spectral(C, lam, mu):
-    r = np.sqrt(lam * mu)
-    return lam + mu - 2 * r * np.cos(np.pi / (C + 1))
+def sample(times, states, grid):
+    res = [0] * len(grid)
+    j = 0
+    for i in range(len(grid)):
+        while j + 1 < len(times) and times[j + 1] <= grid[i]:
+            j = j + 1
+        res[i] = states[j]
+    return res
 
+def estimate(bikes, free, step):
+    nb_in = 0
+    nb_out = 0
+    t_in = 0
+    t_out = 0
+    for i in range(len(bikes) - 1):
+        d = bikes[i + 1] - bikes[i]
+        if d > 0:
+            nb_in = nb_in + d
+        if d < 0:
+            nb_out = nb_out - d
+        # exposure: a return needs a free dock, a take needs a bike
+        if free[i] > 0:
+            t_in = t_in + step
+        if bikes[i] > 0:
+            t_out = t_out + step
+    return nb_in, t_in, nb_out, t_out
 
-def lois_par_minute(C, lam_tab, mu_tab, hc, n0):
-    """Loi de X_t minute par minute (Kolmogorov)."""
-    p = np.zeros(C + 1)
-    p[n0] = 1.0
-    lois = [p]
-    for k in range(len(lam_tab)):
-        Q = generateur(C, lam_tab[k], mu_tab[k])
-        P = expm(Q / 60)      # transition sur une minute
-        for i in range(round(60 * hc)):
-            p = p @ P
-            lois.append(p)
-    return np.array(lois)
+def interval(nb, expo):
+    rate = nb / expo
+    m = np.exp(1.96 / np.sqrt(nb))
+    return rate, rate / m, rate * m
 
+def stationary(cap, lam, mu):
+    rho = lam / mu
+    p = np.zeros(cap + 1)
+    s = 0
+    for n in range(cap + 1):
+        p[n] = rho ** n
+        s = s + p[n]
+    return p / s
 
-def quantile(loi, niveau):
-    """Plus petit n tel que P(X <= n) >= niveau."""
-    cumul = 0.0
-    for n in range(len(loi)):
-        cumul = cumul + loi[n]
-        if cumul >= niveau:
+def generator(cap, lam, mu):
+    q = np.zeros((cap + 1, cap + 1))
+    for n in range(cap + 1):
+        if n < cap:
+            q[n, n + 1] = lam
+            q[n, n] = q[n, n] - lam
+        if n > 0:
+            q[n, n - 1] = mu
+            q[n, n] = q[n, n] - mu
+    return q
+
+def spectral_gap(cap, lam, mu):
+    return lam + mu - 2 * np.sqrt(lam * mu) * np.cos(np.pi / (cap + 1))
+
+def laws(cap, lams, mus, h, n0):
+    p = np.zeros(cap + 1)
+    p[n0] = 1
+    res = [p]
+    for k in range(len(lams)):
+        q = generator(cap, lams[k], mus[k])
+        # one minute transition matrix by uniformisation
+        big = lams[k] + mus[k] + 1
+        jump = np.eye(cap + 1) + q / big
+        term = np.eye(cap + 1)
+        mat = np.eye(cap + 1)
+        for j in range(1, 40):
+            term = (term @ jump) * (big / 60 / j)
+            mat = mat + term
+        mat = np.exp(-big / 60) * mat
+        for i in range(round(60 * h)):
+            p = p @ mat
+            res.append(p)
+    return np.array(res)
+
+def quantile(p, level):
+    s = 0
+    for n in range(len(p)):
+        s = s + p[n]
+        if s >= level:
             return n
-    return len(loi) - 1
+    return len(p) - 1
 
-
-def temps_moyen_atteinte(Q, cible):
-    """m(n) = E_n[T_cible] : Q m = -1 hors de la cible."""
-    autres = [n for n in range(len(Q)) if n not in cible]
-    A = Q[np.ix_(autres, autres)]
-    m = np.zeros(len(Q))
-    m[autres] = np.linalg.solve(A, -np.ones(len(autres)))
+def mean_hitting(q, target):
+    # m(n) = E_n[T] solves q m = -1 outside the target, m = 0 on it
+    others = []
+    for n in range(len(q)):
+        if (n in target) == False:
+            others.append(n)
+    a = np.zeros((len(others), len(others)))
+    for i in range(len(others)):
+        for j in range(len(others)):
+            a[i, j] = q[others[i], others[j]]
+    x = np.linalg.solve(a, -np.ones(len(others)))
+    m = np.zeros(len(q))
+    for i in range(len(others)):
+        m[others[i]] = x[i]
     return m
+
+assert quantile([0.2, 0.5, 0.3], 0.5) == 1
+assert abs(stationary(2, 1, 1)[0] - 1 / 3) < 1e-12
 \end{lstlisting}
 
 \begin{thebibliography}{STGH18}

@@ -16,9 +16,11 @@
 \usepackage{titlesec}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdflang=fr, pdfauthor={Matthias Nguyen},
+  pdftitle={Modèle markovien d'une station Vélib' : régime stationnaire, calibration et limites}}
 
 \frenchsetup{StandardItemLabels=true}
-\setlist{nosep,leftmargin=1.3em}
+\setlist{nosep,leftmargin=*}
 \addto\captionsfrench{%
   \renewcommand{\proofname}{Preuve}%
   \renewcommand{\figurename}{Fig.}%
@@ -32,7 +34,7 @@
 \renewcommand{\headrulewidth}{0.4pt}
 
 % ---------- titres
-\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\section}{\normalfont\large\bfseries\raggedright}{\thesection}{0.6em}{}
 \titlespacing*{\section}{0pt}{9pt plus 2pt minus 2pt}{4pt plus 1pt}
 \titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
 \titlespacing*{\subsection}{0pt}{6pt plus 2pt minus 1pt}{3pt plus 1pt}
@@ -41,9 +43,9 @@
 
 % ---------- énoncés
 \newtheoremstyle{enonce}{3pt plus 1pt}{3pt plus 1pt}{\itshape}{}{\bfseries}{.}{0.4em}%
-  {\thmname{#1}\thmnumber{ #2}\thmnote{ (\mdseries #3)}}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{\mdseries\ (#3)}}
 \newtheoremstyle{defi}{3pt plus 1pt}{3pt plus 1pt}{\normalfont}{}{\bfseries}{.}{0.4em}%
-  {\thmname{#1}\thmnumber{ #2}\thmnote{ (\mdseries #3)}}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{\mdseries\ (#3)}}
 \theoremstyle{enonce}
 \newtheorem{theoreme}{Théorème}[section]
 \newtheorem{proposition}[theoreme]{Proposition}
@@ -54,10 +56,10 @@
 \newtheorem{remarque}[theoreme]{Remarque}
 
 % ---------- code
-\definecolor{vertTIPE}{RGB}{24,110,83}
+\definecolor{vertCode}{RGB}{24,110,83}
 \definecolor{grisCode}{RGB}{105,110,120}
 \lstdefinestyle{py}{language=Python, basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\color{vertTIPE}\bfseries, commentstyle=\color{grisCode}\itshape,
+  keywordstyle=\color{vertCode}\bfseries, commentstyle=\color{grisCode}\itshape,
   stringstyle=\color{grisCode}, showstringspaces=false, columns=fullflexible,
   keepspaces=true, frame=lines, framerule=0.3pt, rulecolor=\color{grisCode},
   aboveskip=3pt, belowskip=1pt, breaklines=true}
@@ -86,7 +88,6 @@ régime stationnaire, calibration et limites\par}
 {\large Matthias Nguyen\par}
 \vspace{3pt}
 {\small Lycée Sainte-Geneviève, Versailles\par}
-% {\small\ttfamily adresse électronique\par}
 \vspace{2pt}
 {\small Novembre 2026\par}
 \end{center}
@@ -96,7 +97,7 @@ régime stationnaire, calibration et limites\par}
 \begin{center}\textbf{Abstract}\end{center}
 \vspace{-5pt}
 \small\selectlanguage{english}
-We model the number of bikes at a bike-sharing station as a continuous-time birth--death chain on $\{0,\dots,C\}$, that is, an M/M/1/C queue. We give a self-contained treatment of the tools involved: existence, uniqueness and geometric convergence of the stationary law through a Doeblin contraction argument, the full spectrum of the generator with two-sided bounds on the distance to equilibrium, and closed-form hitting times. Rates are estimated by maximum likelihood from minute-by-minute records of Paris stations (May--June 2026). Likelihood-ratio tests reject constant rates within a day ($p<10^{@@pexp@@}$). With rates constant on two-hour slots, out-of-sample 90\,\% prediction bands cover @@couv2h_en@@\,\% of observed minutes at a two-hour horizon. The stationary law is never observed: mixing times (@@melmin_ent@@ to @@melmax_ent@@ hours) exceed the time scale on which rates change. The relevant object is the periodic regime of the inhomogeneous chain, which forgets its initial state by a factor @@vp2_en@@ per day. We also show that two numerical shortcuts of a preliminary study lowered its midday forecast by @@biais12@@ bikes. The same framework underlies queue-based models of limit order books and generator estimation in credit risk.
+We model the number of bikes at a bike-sharing station as a continuous-time birth--death chain on $\{0,\dots,C\}$, that is, an M/M/1/C queue. The probabilistic tools are developed from measure-theoretic foundations: geometric convergence to the stationary law through a Doeblin contraction argument, the full spectrum of the generator with two-sided bounds on the distance to equilibrium, and closed-form hitting times. Rates are estimated by maximum likelihood from minute-by-minute records of Paris stations (May--June 2026). Likelihood-ratio tests reject constant rates within a day ($p<10^{@@pexp@@}$). With rates constant on two-hour slots, out-of-sample 90\,\% prediction bands cover @@couv2h_en@@\,\% of observed minutes at a two-hour horizon, and @@couv2hg_en@@\,\% when rates are estimated on past days only. The stationary law is never observed: mixing times (@@melmin_ent@@ to @@melmax_ent@@ hours) exceed the time scale on which rates change. The relevant object is the periodic regime of the inhomogeneous chain, which forgets its initial state by a factor @@vp2_en@@ per day. Two common numerical shortcuts, counting only unit increments and freezing rates between jumps, bias a midday forecast by @@biais12@@ bikes. The same framework underlies queue-based models of limit order books and generator estimation in credit risk.
 
 \smallskip
 \noindent\textit{Keywords:} continuous-time Markov chains, birth--death processes, spectral gap, maximum likelihood, backtesting, bike sharing, limit order books.
@@ -105,7 +106,7 @@ We model the number of bikes at a bike-sharing station as a continuous-time birt
 \end{center}
 \vspace{10pt}
 }]
-{\renewcommand{\thefootnote}{}\footnotetext{Ce texte reprend et prolonge la partie personnelle d'un TIPE de mathématiques préparé en classe de MP* (session 2026), désigné ci-dessous par \og le TIPE\fg{}.}}
+{\renewcommand{\thefootnote}{}\footnotetext{Cet article reprend, retravaille et prolonge la partie personnelle du TIPE de mathématiques de l'auteur (classe de MP*, session 2026).}}
 
 \section{Introduction}\label{sec:intro}
 
@@ -115,9 +116,9 @@ Le modèle le plus simple décrit le nombre de vélos $X_t$ comme une chaîne de
 
 La même structure apparaît en microstructure des marchés. La file d'ordres à un niveau de prix est un processus de naissance et de mort, alimenté par les ordres limites et vidé par les ordres au marché et les annulations \cite{CST10,CdL13,HLR15}. L'estimation d'un générateur à partir de trajectoires observées en continu est aussi celle des matrices de migration de notations en risque de crédit \cite{JLT97,LS02}. La section~\ref{sec:discussion} revient sur ces analogies.
 
-\paragraph{Contributions} (i) Un exposé autonome des outils~: convergence vers la loi stationnaire par contraction de Doeblin, spectre explicite du générateur, bornes de convergence et temps d'atteinte. (ii) Une estimation par maximum de vraisemblance avec temps d'exposition, intervalles de confiance et tests du rapport de vraisemblance. (iii) Une validation hors échantillon à 2~h et à 24~h sur des relevés minute par minute de deux stations parisiennes. (iv) Une explication quantitative de l'échec de la loi stationnaire~: les temps de mélange dépassent l'échelle de variation des taux, et l'objet pertinent est le régime périodique de la chaîne inhomogène. (v) La correction de deux biais numériques de l'étude préliminaire.
+\paragraph{Contributions} (i) Un exposé autonome des outils~: convergence vers la loi stationnaire par contraction de Doeblin, spectre explicite du générateur, bornes de convergence et temps d'atteinte. (ii) Une estimation par maximum de vraisemblance avec temps d'exposition, intervalles de confiance et tests du rapport de vraisemblance. (iii) Une validation hors échantillon à 2~h et à 24~h, croisée puis glissante, sur des relevés minute par minute de deux stations parisiennes. (iv) Une explication quantitative de l'échec de la loi stationnaire~: les temps de mélange dépassent l'échelle de variation des taux, et l'objet pertinent est le régime périodique de la chaîne inhomogène. (v) La mesure du biais de deux raccourcis numériques courants.
 
-La section~\ref{sec:outils} rassemble les outils probabilistes, la section~\ref{sec:modele} étudie le modèle à taux constants, les sections~\ref{sec:estimation} et~\ref{sec:simulation} traitent l'estimation et la simulation. La section~\ref{sec:resultats} confronte le modèle aux données et la section~\ref{sec:discussion} discute ses limites. Le code figure en annexe~\ref{sec:code}.
+La section~\ref{sec:outils} rassemble les outils probabilistes, la section~\ref{sec:modele} étudie le modèle à taux constants, les sections~\ref{sec:estimation} et~\ref{sec:simulation} traitent l'estimation et la simulation. La section~\ref{sec:resultats} confronte le modèle aux données et la section~\ref{sec:discussion} discute ses limites. Le code figure en annexe~\ref{sec:code}~; les relevés et les scripts qui produisent chaque nombre et chaque figure sont disponibles sur \href{https://github.com/matthiasngn/velib-markov}{\nolinkurl{github.com/matthiasngn/velib-markov}}.
 
 \section{Outils probabilistes}\label{sec:outils}
 
@@ -160,7 +161,7 @@ Une variable aléatoire réelle $T$ suit la loi exponentielle $\mathcal{E}(a)$, 
 
 \begin{proposition}[absence de mémoire]\label{prop:memoire}
 Soit $T$ une variable aléatoire réelle telle que $\PP(T>0)=1$. Les assertions suivantes sont équivalentes~:
-\begin{enumerate}[label=(\roman*)]
+\begin{enumerate}[label=(\roman*),widest=ii]
 \item $\PP(T>s+t)=\PP(T>s)\,\PP(T>t)$ pour tous $s,t\geq0$~;
 \item $T$ suit une loi exponentielle.
 \end{enumerate}
@@ -192,7 +193,11 @@ Soient $(\tau_k)_{k\geq1}$ des variables aléatoires indépendantes de loi $\mat
 Chaque $N_t$ est une variable aléatoire à valeurs dans $\mathbb{N}\cup\{+\infty\}$, limite croissante de variables aléatoires. Elle est finie presque sûrement~: par indépendance, $\EE[e^{-S_n}]=\big(\lambda/(1+\lambda)\big)^n$, et par convergence dominée $\EE\big[\lim_ne^{-S_n}\big]=0$, donc $S_n\to+\infty$ presque sûrement.
 
 \begin{proposition}\label{prop:poisson}
-$S_n$ a pour densité $f_n(s)=\lambda^ns^{n-1}e^{-\lambda s}\un_{\{s>0\}}/(n-1)!$, et pour tout $t>0$, $N_t$ suit la loi de Poisson de paramètre $\lambda t$.
+La variable $S_n$ a pour densité
+\[
+f_n(s)=\frac{\lambda^ns^{n-1}}{(n-1)!}\,e^{-\lambda s}\,\un_{\{s>0\}},
+\]
+et pour tout $t>0$, $N_t$ suit la loi de Poisson de paramètre $\lambda t$.
 \end{proposition}
 
 \begin{proof}
@@ -290,11 +295,11 @@ Soient $Q$ un générateur irréductible sur $E$ fini et $h>0$. Il existe une un
 \begin{proof}
 D'après le lemme~\ref{lem:positif}, $P(h)$ est à coefficients strictement positifs, donc $\delta_h>0$. L'ensemble $\mathcal{P}$ des lois sur $E$ est un fermé de $\mathbb{R}^E$, donc complet pour $\|\cdot\|_\VT$, et $\mu\mapsto\mu P(h)$ est une contraction de rapport $1-\delta_h$ sur $\mathcal{P}$ (lemme~\ref{lem:doeblin}). Le théorème du point fixe donne une unique loi $\pi$ telle que $\pi P(h)=\pi$. Pour $s\geq0$, $\pi P(s)$ est encore un point fixe, car $\pi P(s)P(h)=\pi P(h)P(s)=\pi P(s)$~; donc $\pi P(s)=\pi$ et $\pi$ est stationnaire. Une loi stationnaire est un point fixe, d'où l'unicité. Comme $\pi=\pi P(h)$ et $P(h)>0$, $\pi_j>0$ pour tout $j$. Enfin, pour $t=nh+r$ avec $0\leq r<h$,
 \[
-\|\mu P(t)-\pi\|_\VT=\|\mu P(r)P(h)^n-\pi P(h)^n\|_\VT\leq(1-\delta_h)^n.\qedhere
+\|\mu P(t)-\pi\|_\VT=\big\|\big(\mu P(r)-\pi\big)P(h)^n\big\|_\VT\leq(1-\delta_h)^n.\qedhere
 \]
 \end{proof}
 
-Le TIPE admettait ce résultat en invoquant le théorème de Perron--Frobenius. La preuve ci-dessus est autonome, mais la constante $1-\delta_h$ est en général très pessimiste~; la section~\ref{sec:spectre} donne la vitesse exacte pour notre modèle.
+Ce résultat découle aussi du théorème de Perron--Frobenius appliqué à $e^{hQ}$. L'argument de contraction donne en outre une vitesse explicite~; la constante $1-\delta_h$ est toutefois très pessimiste en général, et la section~\ref{sec:spectre} donne la vitesse exacte pour notre modèle.
 
 \begin{theoreme}[ergodique, admis {\cite[§3.8]{Nor97}}]\label{thm:ergodique}
 Sous les hypothèses du théorème~\ref{thm:stationnaire}, pour toute fonction $f:E\to\mathbb{R}$ et toute loi initiale,

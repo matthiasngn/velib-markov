@@ -3,7 +3,7 @@
 
 \subsection{Données}
 
-Les relevés donnent, minute par minute, le nombre de vélos mécaniques, de vélos électriques et de bornes libres de chaque station. Ils proviennent des données temps réel de Vélib' Métropole, consultées sur le site \texttt{velib.nocle.fr}. Le tableau~\ref{tab:donnees} résume les séries~: quatre jours ouvrés consécutifs à Gare de Lyon ($C=45$) et deux à Nation ($C=36$), représentés sur la figure~\ref{fig:donnees}, puis une journée de week-end, du samedi 23 mai 21~h au dimanche 24 mai 21~h, pour quatre stations. Les minutes manquantes, environ une par heure, sont complétées par la dernière valeur connue~; les doublons et deux erreurs de saisie de la capacité sont écartés. L'état $X_t$ est la somme des vélos mécaniques et électriques. Une ou deux bornes sont souvent hors service, si bien que $C-X_t$ dépasse le nombre de bornes libres.
+Les relevés donnent, minute par minute, le nombre de vélos mécaniques, de vélos électriques et de bornes libres de chaque station. Ils proviennent des données temps réel de Vélib' Métropole, consultées sur le site \texttt{velib.nocle.fr}. Le tableau~\ref{tab:donnees} résume les séries~: quatre jours ouvrés consécutifs à Gare de Lyon ($C=45$) et deux à Nation ($C=36$), représentés sur la figure~\ref{fig:donnees}, puis une journée de week-end, du samedi 23 mai 21~h au dimanche 24 mai 21~h, pour quatre stations. Les minutes manquantes, environ une par heure, sont complétées par la dernière valeur connue~; les doublons sont retirés, et le champ de capacité, erroné sur deux relevés, est ignoré. L'état $X_t$ est la somme des vélos mécaniques et électriques. Une ou deux bornes sont souvent hors service, si bien que $C-X_t$ dépasse le nombre de bornes libres.
 
 \begin{figure*}[t]
 \centering
@@ -26,9 +26,9 @@ Station & $C$ & heures & $\Nu$ & $\Nd$ & pleine & vide\\
 
 \subsection{Le régime stationnaire n'est pas observé}\label{sec:nonstationnaire}
 
-Le TIPE ajustait le modèle à taux constants sur la journée du mardi, de 9~h à 19~h. On obtient $\hat\lambda=@@lam919@@$ $[@@lam919a@@\,;\,@@lam919b@@]$ et $\hat\mu=@@mu919@@$ $[@@mu919a@@\,;\,@@mu919b@@]\hr$, soit $\hat\rho=@@rho919@@$ $[@@rho919a@@\,;\,@@rho919b@@]$ (tableau~\ref{tab:fenetres}). La loi stationnaire place alors la station près de $0$~: $\EE_\pi[X]=@@estat919@@$, alors que la station contient en moyenne @@emp919@@~vélos sur la fenêtre. La distance en variation totale entre $\pi$ et l'occupation observée vaut @@vt919@@ (fig.~\ref{fig:stationnaire}a). Le TIPE concluait à l'échec du modèle.
+Ajustons d'abord le modèle à taux constants sur la journée du mardi, de 9~h à 19~h. On obtient $\hat\lambda=@@lam919@@$ $[@@lam919a@@\,;\,@@lam919b@@]$ et $\hat\mu=@@mu919@@$ $[@@mu919a@@\,;\,@@mu919b@@]\hr$, soit $\hat\rho=@@rho919@@$ $[@@rho919a@@\,;\,@@rho919b@@]$ (tableau~\ref{tab:fenetres}). La loi stationnaire place alors la station près de $0$~: $\EE_\pi[X]=@@estat919@@$, alors que la station contient en moyenne @@emp919@@~vélos sur la fenêtre. La distance en variation totale entre $\pi$ et l'occupation observée vaut @@vt919@@ (fig.~\ref{fig:stationnaire}a).
 
-C'est l'approximation stationnaire qui échoue, pas le modèle. La loi de $X_t$ issue de l'état observé à 9~h ($X=@@x0919@@$), calculée avec les mêmes taux, contient la trajectoire dans sa bande à 90~\% pendant @@couv919@@~\% des minutes (fig.~\ref{fig:stationnaire}b). Le temps de relaxation vaut @@relax919@@~h et le temps de mélange @@mel919@@~h~: sur une fenêtre de 10~h, la chaîne n'a pas le temps d'oublier son état initial. À Nation, sur la même fenêtre, $\trel=@@relaxnat@@$~h et $\tmel=@@melnat@@$~h.
+Cet écart ne réfute pas le modèle à taux constants. La loi de $X_t$ issue de l'état observé à 9~h ($X=@@x0919@@$), calculée avec les mêmes taux, contient la trajectoire dans sa bande à 90~\% pendant @@couv919@@~\% des minutes (fig.~\ref{fig:stationnaire}b). L'approximation stationnaire est en cause~: le temps de relaxation vaut @@relax919@@~h et le temps de mélange @@mel919@@~h, pour une fenêtre de 10~h. À Nation, sur la même fenêtre, $\trel=@@relaxnat@@$~h et $\tmel=@@melnat@@$~h.
 
 \begin{figure}[t]
 \centering
@@ -51,7 +51,7 @@ Fenêtre & $\Nu$ & $\Nd$ & $\hat\lambda$ & $\hat\mu$ & $\hat\rho$ \ [IC 95~\%]\\
 
 \subsection{Saisonnalité intrajournalière}\label{sec:saison}
 
-On découpe la journée en douze créneaux de 2~h et on estime $(\lambda_k,\mu_k)$ en regroupant les quatre jours ouvrés (fig.~\ref{fig:forcage}, tableau~\ref{tab:creneaux}). La pointe du matin, de 6~h à 8~h, compte @@nd_pointe@@ dépôts pour @@np_pointe@@ retraits~: $\hat\rho\approx@@rho_pointe@@$. La station reçoit alors les vélos des usagers qui rejoignent la gare ou les bureaux du quartier. Le dimanche 24 mai, cette pointe disparaît ($\hat\lambda=@@lam_dim68@@\hr$ de 6~h à 8~h) et les dépôts culminent de 10~h à 12~h ($\hat\lambda=@@lam_dim1012@@\hr$).
+On découpe la journée en douze créneaux de 2~h et on estime $(\lambda_k,\mu_k)$ en regroupant les quatre jours ouvrés (fig.~\ref{fig:forcage}, tableau~\ref{tab:creneaux}). La pointe du matin, de 6~h à 8~h, compte @@nd_pointe@@ dépôts pour @@np_pointe@@ retraits~: $\hat\rho\approx@@rho_pointe@@$. Il s'agit vraisemblablement d'usagers qui rejoignent la gare ou les bureaux du quartier. Le dimanche 24 mai, cette pointe disparaît ($\hat\lambda=@@lam_dim68@@\hr$ de 6~h à 8~h) et les dépôts culminent de 10~h à 12~h ($\hat\lambda=@@lam_dim1012@@\hr$).
 
 Les tests du rapport de vraisemblance (section~\ref{sec:rv}) donnent~:
 \begin{itemize}
@@ -61,7 +61,7 @@ Les tests du rapport de vraisemblance (section~\ref{sec:rv}) donnent~:
 \end{itemize}
 Les taux varient au cours de la journée, et le profil lui-même varie d'un jour à l'autre. Le second point annonce des bandes de prédiction trop étroites hors échantillon~: des taux moyens ne captent pas la variabilité entre jours.
 
-Tous les temps de mélange du tableau~\ref{tab:creneaux} dépassent @@melmin@@~h, soit plus du double de la durée d'un créneau~; de 8~h à 22~h, ils sont compris entre @@meljour_a@@ et @@meljour_b@@~h. La loi stationnaire d'un créneau n'est donc jamais atteinte. Seule la loi transitoire, propagée de créneau en créneau, a un sens. La figure~\ref{fig:melange} illustre les deux régimes de la remarque~\ref{rem:melange}. De 8~h à 10~h ($\hat\rho\approx1$), la convergence est lente et diffusive. De 6~h à 8~h ($\hat\rho\approx@@rho_pointe@@$), $1/\gamma$ ne vaut que @@relax_pointe_min@@~min, mais la chaîne issue de $0$ reste à distance $1$ de $\pi$ pendant plusieurs heures, le temps de traverser la station.
+Tous les temps de mélange du tableau~\ref{tab:creneaux} dépassent @@melmin@@~h, soit plus du double de la durée d'un créneau~; de 8~h à 22~h, ils sont compris entre @@meljour_a@@ et @@meljour_b@@~h. La loi stationnaire d'un créneau n'est donc jamais atteinte, et il faut propager la loi transitoire de créneau en créneau. La figure~\ref{fig:melange} illustre les deux régimes de la remarque~\ref{rem:melange}. De 8~h à 10~h ($\hat\rho\approx1$), la convergence est lente et diffusive. De 6~h à 8~h ($\hat\rho\approx@@rho_pointe@@$), $1/\gamma$ ne vaut que @@relax_pointe_min@@~min, mais la chaîne issue de $0$ reste à distance $1$ de $\pi$ pendant plusieurs heures, le temps de traverser la station.
 
 \begin{figure}[t]
 \centering
@@ -102,6 +102,8 @@ Créneau & $\hat\lambda_k$ & $\hat\mu_k$ & $\hat\rho_k$ & $\trel$ & $\tmel$\\
 
 \paragraph{Horizon 24~h} Le tableau~\ref{tab:jour} compare trois modèles partant de l'état observé à minuit~: taux constants et taux par créneaux, estimés hors échantillon, puis taux par créneaux estimés sur le jour même, en échantillon, qui donnent une borne inférieure de l'erreur. À Gare de Lyon, les créneaux réduisent l'EAM moyen de @@eam24c@@ à @@eam24k@@~vélos et portent la couverture de @@couv24c@@ à @@couv24k@@~\%. L'écart restant avec le modèle en échantillon (@@eam24i@@~vélos) mesure la variabilité d'un jour à l'autre. Le mardi et le mercredi, qui démarrent presque vides, sont les plus mal prévus (fig.~\ref{fig:jour}).
 
+\paragraph{Validation glissante} La validation croisée estime les taux d'un jour à partir de jours qui le suivent, ce qu'une prévision réelle ne peut pas faire. On reprend donc les deux horizons en n'utilisant que les jours antérieurs~: le mercredi est prévu avec les taux du mardi, le jeudi avec ceux du mardi et du mercredi, le vendredi avec ceux des trois jours précédents. À 2~h, la bande couvre @@g_couv2h@@~\% des minutes de ces @@g_n2h@@ créneaux, contre @@g_couv2h_ref@@~\% en validation croisée sur les mêmes créneaux. La valeur de fin de créneau sort de la bande @@g_hors2h@@ fois, contre @@g_att2h@@ attendues ($p=@@g_pbin2h@@$), et l'erreur quadratique moyenne vaut @@g_rmse2h@@~vélos, contre @@g_rmsenaif2h@@ pour la prévision naïve. À 24~h, l'EAM moyen passe de @@g_eam24_ref@@ à @@g_eam24@@~vélos et la couverture de @@g_couv24_ref@@ à @@g_couv24@@~\%. L'essentiel de l'écart vient du mercredi, prévu avec un seul jour d'historique~: sa bande ne couvre que @@g_couv24mer@@~\% des minutes. Avec si peu de jours, les taux estimés sont bruités et les bandes trop étroites.
+
 \begin{table}[t]
 \centering\small
 \caption{Prévision à 24~h depuis l'état $X_0$ observé à minuit~: EAM en vélos et, entre parenthèses, couverture de la bande à 90~\% en pourcentage.}\label{tab:jour}
@@ -123,9 +125,9 @@ Jour & $X_0$ & constants & créneaux & jour même\\
 
 \subsection{Régime périodique}\label{sec:regime}
 
-En répétant chaque jour le profil moyen des taux, on se place dans le cadre de la proposition~\ref{prop:periodique}. La matrice $M$, produit des douze exponentielles, vérifie $|\lambda_2(M)|=@@vp2@@$ et $\delta(M)=@@doeblin@@$~: l'écart à la loi invariante est divisé par environ @@inv_vp2@@ chaque jour. La loi invariante $\nu$ à minuit a pour moyenne @@moyminuit@@~vélos et pour bande à 90~\% $[@@q05minuit@@\,;\,@@q95minuit@@]$~; sous $\nu$, $\PP(X\leq10)=@@pinf10@@$. Le vélo unique du mardi 0~h et les 10 vélos du mercredi 0~h sont donc atypiques. Ils signalent une intervention extérieure, typiquement un camion de régulation, que le modèle ne contient pas.
+En répétant chaque jour le profil moyen des taux, on se place dans le cadre de la proposition~\ref{prop:periodique}. La matrice $M$, produit des douze exponentielles, vérifie $|\lambda_2(M)|=@@vp2@@$ et $\delta(M)=@@doeblin@@$~: l'écart à la loi invariante est divisé par environ @@inv_vp2@@ chaque jour. La loi invariante $\nu$ à minuit a pour moyenne @@moyminuit@@~vélos et pour bande à 90~\% $[@@q05minuit@@\,;\,@@q95minuit@@]$~; sous $\nu$, $\PP(X\leq10)=@@pinf10@@$. Le vélo unique du mardi 0~h et les 10 vélos du mercredi 0~h sont donc atypiques. Ils suggèrent une intervention extérieure, par exemple un camion de régulation, que le modèle ne contient pas.
 
-La figure~\ref{fig:periodique} prolonge la prévision du mardi 0~h sur quatre jours. La distance en variation totale à $\nu$ passe de @@vt24@@ à 24~h à @@vt48@@ à 48~h, puis @@vt72@@ à 72~h. La trajectoire reste dans la bande @@couv4j@@~\% du temps. La \og dérive\fg{} d'un jour à l'autre relevée dans le TIPE (le forçage se répète, pas la réponse) est ce régime transitoire~: la réponse se répète une fois l'état initial oublié, soit après deux jours environ.
+La figure~\ref{fig:periodique} prolonge la prévision du mardi 0~h sur quatre jours. La distance en variation totale à $\nu$ passe de @@vt24@@ à 24~h à @@vt48@@ à 48~h, puis @@vt72@@ à 72~h. La trajectoire reste dans la bande @@couv4j@@~\% du temps. Le profil des taux se répète chaque jour, mais pas la trajectoire~: presque vide le mardi à minuit, la station sature chaque jour à partir du mercredi. Cette dérive est le régime transitoire de la proposition~\ref{prop:periodique}~; la loi de $X_t$ ne devient périodique qu'une fois l'état initial oublié, soit après deux jours environ.
 
 \begin{figure*}[t]
 \centering
@@ -137,7 +139,7 @@ La figure~\ref{fig:periodique} prolonge la prévision du mardi 0~h sur quatre jo
 
 \subsection{Écarts à l'hypothèse poissonnienne}\label{sec:poisson}
 
-\paragraph{Arrivées groupées} Sous (H1), avec les taux du créneau, la variation nette d'une minute suit une loi de Skellam, différence de deux lois de Poisson indépendantes. Le tableau~\ref{tab:lots} compare le nombre de minutes où la station gagne, ou perd, au moins deux vélos au nombre attendu. Sur l'ensemble des séries, on observe @@lots_obs@@ telles minutes pour @@lots_att@@ attendues, soit un facteur @@lots_rapport@@ ($p=@@lots_p@@$ sous l'approximation de Poisson). Une partie des usagers arrive en groupe, par exemple à la descente d'un train à Gare de Lyon. Un processus de Poisson composé ou un processus de Hawkes \cite{BMM15} rendrait compte de cette surdispersion.
+\paragraph{Arrivées groupées} Sous (H1), avec les taux du créneau, la variation nette d'une minute suit une loi de Skellam, différence de deux lois de Poisson indépendantes. Le tableau~\ref{tab:lots} compare le nombre de minutes où la station gagne, ou perd, au moins deux vélos au nombre attendu. Sur l'ensemble des séries, on observe @@lots_obs@@ telles minutes pour @@lots_att@@ attendues, soit un facteur @@lots_rapport@@ ($p=@@lots_p@@$ sous l'approximation de Poisson). Cet excès suggère qu'une partie des usagers arrive en groupe, par exemple à la descente d'un train à Gare de Lyon~; un processus de Poisson composé ou un processus de Hawkes \cite{BMM15} rendrait compte de cette surdispersion.
 
 \begin{table}[t]
 \centering\small
@@ -154,7 +156,7 @@ Série & obs. & att. & obs. & att.\\
 \end{tabular}
 \end{table}
 
-\paragraph{Régulation} Certaines variations sont incompatibles avec le modèle. À Nation, le mercredi 3 juin entre 21~h~36 et 21~h~46, la station passe de @@nat_x0@@ à @@nat_x1@@~vélos. Avec le taux de dépôt de la veille sur le même créneau ($@@nat_taux_veille@@\hr$), la probabilité d'au moins @@nat_hausse@@ dépôts en 10~min est de l'ordre de $@@nat_p_veille@@$. À Gare de Lyon, le dimanche 24 mai à 20~h~54, la station perd @@gdl_saut@@~vélos en une minute ($p\approx@@gdl_p_minute@@$ avec le taux de retrait du créneau précédent). Ce sont des camions de l'opérateur. La régulation est un contrôle exogène~: le modèle complet est une chaîne contrôlée, avec des sauts imposés à des instants choisis par l'opérateur.
+\paragraph{Régulation} Certaines variations sont incompatibles avec le modèle. À Nation, le mercredi 3 juin entre 21~h~36 et 21~h~46, la station passe de @@nat_x0@@ à @@nat_x1@@~vélos. Avec le taux de dépôt de la veille sur le même créneau ($@@nat_taux_veille@@\hr$), la probabilité d'au moins @@nat_hausse@@ dépôts en 10~min est de l'ordre de $@@nat_p_veille@@$. À Gare de Lyon, le dimanche 24 mai à 20~h~54, la station perd @@gdl_saut@@~vélos en une minute ($p\approx@@gdl_p_minute@@$ avec le taux de retrait du créneau précédent). Ces sauts correspondent vraisemblablement à des camions de régulation. La régulation est un contrôle exogène~: un modèle complet serait une chaîne contrôlée, avec des sauts imposés à des instants choisis par l'opérateur.
 
 \section{Discussion~: lecture en finance quantitative}\label{sec:discussion}
 
@@ -164,19 +166,20 @@ Série & obs. & att. & obs. & att.\\
 
 \paragraph{Saisonnalité et agrégats} L'intensité des transactions suit un profil intrajournalier marqué, que l'on traite comme ici par une intensité déterministe par morceaux avant de modéliser le résidu. Les arrivées groupées (section~\ref{sec:poisson}) et la variabilité entre jours (section~\ref{sec:saison}) ont pour analogues les agrégats d'ordres que décrivent les processus de Hawkes \cite{BMM15}.
 
-\paragraph{Validation} Le protocole de la section~\ref{sec:prevision} est celui d'un backtest~: paramètres estimés sur une période, prévision évaluée sur une autre, couverture comparée au niveau nominal comme pour une VaR \cite{Kup95}. Les minutes successives étant très corrélées, le test porte sur les valeurs de fin de créneau.
+\paragraph{Validation} Le protocole de la section~\ref{sec:prevision} est celui d'un backtest~: paramètres estimés sur une période, prévision évaluée sur une autre, couverture comparée au niveau nominal comme pour une VaR \cite{Kup95}. Seule la version glissante exclut tout biais d'anticipation, et elle dégrade la couverture à 24~h~; un backtest de risque ne doit de même utiliser que l'information disponible à la date de la prévision. Les minutes successives étant très corrélées, le test porte sur les valeurs de fin de créneau.
 
 \paragraph{Limites} Les données couvrent six jours~; les taux d'un créneau reposent sur quatre jours au plus, d'où des intervalles larges (fig.~\ref{fig:forcage}). Chaque station est traitée isolément, alors que les dépôts d'une station sont les retraits d'une autre. Les camions de régulation ne sont pas modélisés.
 
 \section{Conclusion}
 
-Une station Vélib' se décrit bien par une chaîne de naissance et de mort à taux constants par créneaux, à condition de calculer la loi transitoire et non la loi stationnaire. Les temps de mélange, de @@melmin_ent@@ à @@melmax_ent@@~h, dépassent la durée pendant laquelle les taux restent constants~: la loi stationnaire d'un créneau n'est jamais observée. L'objet pertinent est le régime périodique, atteint en deux jours environ. Hors échantillon, le modèle prévoit l'occupation à 2~h avec une couverture proche du niveau visé~; à 24~h, la variabilité entre jours domine. Les écarts restants, arrivées groupées et camions de régulation, indiquent les extensions naturelles~: processus de Poisson composé ou de Hawkes, intensités dépendant de l'état, contrôle optimal de la régulation.
+Une chaîne de naissance et de mort à taux constants par créneaux de 2~h décrit bien l'occupation d'une station Vélib', pourvu que l'on calcule sa loi transitoire. Les temps de mélange, de @@melmin_ent@@ à @@melmax_ent@@~h, dépassent la durée pendant laquelle les taux restent constants, de sorte que la loi stationnaire d'un créneau n'est jamais observée. L'objet pertinent est le régime périodique, atteint en deux jours environ. Hors échantillon, la couverture des bandes à 2~h reste proche du niveau visé (@@couv2h_en@@~\%, et @@couv2hg_en@@~\% en validation glissante)~; à 24~h, la variabilité entre jours domine, et quelques jours d'historique ne suffisent pas à la mesurer. Les écarts restants, arrivées groupées et camions de régulation, indiquent les extensions naturelles~: processus de Poisson composé ou de Hawkes, intensités dépendant de l'état, contrôle optimal de la régulation.
 
 \appendix
 \section{Code}\label{sec:code}
 
-Le module \texttt{velib.py} contient les fonctions de simulation, d'estimation et de calcul exact. Les scripts fournis avec l'article (lecture des relevés, calculs, figures) s'appuient sur ce module, sur \texttt{numpy}, \texttt{scipy} et \texttt{matplotlib}.
+Le module \texttt{velib.py} contient les fonctions de simulation, d'estimation et de calcul exact, écrites avec les seuls modules \texttt{random} et \texttt{numpy}~; la fonction \texttt{laws} calcule $e^{Q/60}$ par uniformisation (lemme~\ref{lem:unif}). Les autres scripts du dépôt (lecture des relevés, calculs, figures) s'appuient sur ce module, sur \texttt{scipy} et sur \texttt{matplotlib}.
 
+\newpage
 \begin{lstlisting}[style=py]
 @@CODE@@
 \end{lstlisting}

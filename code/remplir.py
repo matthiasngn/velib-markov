@@ -57,7 +57,8 @@ ra = R["rafales"]
 # résumé
 pmax = max(R["rv"]["depots_jour"][2], R["rv"]["prises_jour"][2])
 K["pexp"] = str(math.floor(math.log10(pmax)) + 1)
-K["couv2h_en"] = f"{100 * p2['gdl']['couverture']:.0f}"
+K["couv2h_en"] = ent(100 * p2["gdl"]["couverture"])
+K["couv2hg_en"] = ent(100 * p2["gdl_glissant"]["couverture"])
 K["melmin_ent"] = ent(R["forcage_melange_min"])
 K["melmax_ent"] = ent(R["forcage_melange_max"])
 K["vp2_en"] = f"{pe['vp2']:.2f}"
@@ -87,6 +88,7 @@ for cle, nom in [("exact", "exact"), ("fige", "fige"), ("unit_exact", "unit"), (
     K[f"v_{nom}_mae"] = fr(va[cle][0], 1)
     K[f"v_{nom}_12"] = fr(va[cle][1], 1)
 K["reel12"] = str(va["reel_12h"])
+assert abs(va["exact"][1] - va["reel_12h"]) < 1
 
 # section 6.1
 rows = ["\\multicolumn{7}{@{}l}{\\emph{Jours ouvrés, 1\\textsuperscript{er}--5 juin}}\\\\"]
@@ -172,6 +174,21 @@ gj = p24["gdl"]
 K["eam24c"], K["eam24k"] = fr(gj["moy_constant"]["mae"], 1), fr(gj["moy_creneaux"]["mae"], 1)
 K["couv24c"], K["couv24k"] = ent(100 * gj["moy_constant"]["couverture"]), ent(100 * gj["moy_creneaux"]["couverture"])
 K["eam24i"] = fr(gj["moy_interne"]["mae"], 1)
+
+# validation glissante, comparée à la validation croisée sur les mêmes jours (mercredi à vendredi)
+gg, gr = p2["gdl_glissant"], p2["gdl_sauf_mardi"]
+assert gg["creneaux"] == gr["creneaux"]
+K["g_n2h"] = str(gg["creneaux"])
+K["g_couv2h"], K["g_couv2h_ref"] = fr(100 * gg["couverture"], 1), fr(100 * gr["couverture"], 1)
+K["g_hors2h"], K["g_att2h"] = str(gg["hors_fin"]), fr(0.1 * gg["creneaux"], 1)
+K["g_pbin2h"] = pval(gg["p_binom"])
+K["g_rmse2h"], K["g_rmsenaif2h"] = fr(gg["rmse_modele"], 1), fr(gg["rmse_naif"], 1)
+g24 = p24["gdl_glissant"]
+ref = [gj[j]["creneaux"] for j in ("03", "04", "05")]
+K["g_eam24"], K["g_eam24_ref"] = fr(g24["moy_creneaux"]["mae"], 1), fr(sum(d["mae"] for d in ref) / 3, 1)
+K["g_couv24"] = ent(100 * g24["moy_creneaux"]["couverture"])
+K["g_couv24_ref"] = ent(100 * sum(d["couverture"] for d in ref) / 3)
+K["g_couv24mer"] = ent(100 * g24["03"]["creneaux"]["couverture"])
 
 
 def cellule(d):
