@@ -6,4 +6,9 @@ authors:
     given-names: Matthias
 date-released: 2026-11-26
 license: MIT
+keywords:
+  - Markov chains
+  - queueing theory
+  - maximum likelihood
+  - bike sharing
 repository-code: "https://github.com/matthiasngn/velib-markov"
